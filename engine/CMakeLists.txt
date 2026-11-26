@@ -16,6 +16,8 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 add_executable(orbit_engine
     src/main.cpp
     src/core/Vector3.cpp
+    src/satellite/Satellite.cpp
+    src/satellite/SatelliteState.cpp
 )
 
 # 헤더 파일 검색 경로

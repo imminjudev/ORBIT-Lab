@@ -1,17 +1,21 @@
 
 #include <iostream>
 #include <iomanip>
+#include <chrono>
 
-#include "core/Vector3.hpp"
+#include "satellite/Satellite.hpp"
+#include "satellite/SatelliteState.hpp"
 
 using orbit::Vector3;
+using orbit::Satellite;
+using orbit::SatelliteState;
 
 void printVector(const Vector3& vector)
 {
     std::cout << "("
               << vector.getX() << ", "
               << vector.getY() << ", "
-              << vector.getZ() << ")\n";
+              << vector.getZ() << ")";
 }
 
 int main()
@@ -23,43 +27,47 @@ int main()
 
     std::cout << std::fixed << std::setprecision(3);
 
-    Vector3 a(3.0, 4.0, 0.0);
-    Vector3 b(1.0, 2.0, 3.0);
+    // 위성 객체 생성
+    Satellite satellite(25544, "ISS (ZARYA)");
 
-    std::cout << "[TEST] Vector3\n\n";
+    // 위성 상태 생성
+    SatelliteState state;
 
-    std::cout << "Vector A: ";
-    printVector(a);
+    state.noradId = satellite.getNoradId();
 
-    std::cout << "Vector B: ";
-    printVector(b);
+    // 임의의 테스트 위치 및 속도
+    state.position = Vector3(6800.0, 0.0, 0.0);
+    state.velocity = Vector3(0.0, 7.66, 0.0);
 
-    std::cout << "A + B: ";
-    printVector(a + b);
+    state.timestamp =
+        std::chrono::system_clock::now();
 
-    std::cout << "A - B: ";
-    printVector(a - b);
+    // 위성 정보 출력
+    std::cout << "[TEST] Satellite\n\n";
 
-    std::cout << "A * 2: ";
-    printVector(a * 2.0);
+    std::cout << "NORAD ID: "
+              << satellite.getNoradId() << "\n";
 
-    std::cout << "A / 2: ";
-    printVector(a / 2.0);
+    std::cout << "Name: "
+              << satellite.getName() << "\n";
 
-    std::cout << "Magnitude of A: "
-              << a.magnitude() << "\n";
+    std::cout << "\n[STATE]\n";
 
-    std::cout << "Dot product: "
-              << a.dot(b) << "\n";
+    std::cout << "Position: ";
+    printVector(state.position);
+    std::cout << " km\n";
 
-    std::cout << "Cross product: ";
-    printVector(a.cross(b));
+    std::cout << "Velocity: ";
+    printVector(state.velocity);
+    std::cout << " km/s\n";
 
-    std::cout << "Normalized A: ";
-    printVector(a.normalized());
+    std::cout << "Speed: "
+              << state.getSpeed()
+              << " km/s\n";
 
-    std::cout << "Distance: "
-              << a.distanceTo(b) << "\n";
+    std::cout << "Geocentric Distance: "
+              << state.getGeocentricDistance()
+              << " km\n";
 
     return 0;
 }

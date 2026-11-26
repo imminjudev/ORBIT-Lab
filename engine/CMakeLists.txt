@@ -38,6 +38,7 @@ add_library(orbit_core STATIC
     src/observation/Observer.cpp
     src/observation/PassPredictor.cpp
     src/observation/OpticalVisibilityAnalyzer.cpp
+    src/observation/ObservationPlanner.cpp
 
     src/astronomy/SolarPositionCalculator.cpp
     src/astronomy/EclipseCalculator.cpp
@@ -78,6 +79,16 @@ target_link_libraries(eclipse_test PRIVATE
     orbit_core
 )
 
+# Observation Planner Integration Test
+add_executable(observation_planner_test
+    tests/ObservationPlannerTest.cpp
+)
+
+target_link_libraries(
+    observation_planner_test PRIVATE
+    orbit_core
+)
+
 # Compiler Options
 if(MSVC)
 
@@ -86,6 +97,7 @@ if(MSVC)
         orbit_engine
         sgp4_test
         eclipse_test
+        observation_planner_test
     )
         target_compile_options(${target} PRIVATE
             /W4
@@ -104,6 +116,7 @@ else()
         orbit_engine
         sgp4_test
         eclipse_test
+        observation_planner_test
     )
         target_compile_options(${target} PRIVATE
             -Wall
@@ -127,9 +140,16 @@ add_test(
     COMMAND eclipse_test
 )
 
+add_test(
+    NAME ObservationPlanner_Verification
+    COMMAND observation_planner_test
+)
+
 set_tests_properties(
     SGP4_Verification
     Eclipse_Verification
+    ObservationPlanner_Verification
+
     PROPERTIES
     WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/.."
 )

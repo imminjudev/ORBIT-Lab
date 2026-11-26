@@ -14,13 +14,8 @@ namespace orbit
     // 위성 통과 탐색 설정
     struct PassSearchConfig
     {
-        // 최소 관측 고도각 (degrees)
         double minElevation{10.0};
-
-        // 기본 탐색 간격 (seconds)
         double stepSeconds{30.0};
-
-        // 경계 탐색 시간 정밀도 (seconds)
         double timeTolerance{0.1};
     };
 
@@ -29,7 +24,14 @@ namespace orbit
     private:
         PassSearchConfig config_;
 
-        // 이분법 기반 경계 시각 정밀 탐색
+        // 극값 탐색 유형
+        enum class ExtremumType
+        {
+            MaximumElevation,
+            MinimumRange
+        };
+
+        // 이분법 기반 경계 탐색
         PassEvent refineBoundary(
             const SGP4Propagator& propagator,
             const Observer& observer,
@@ -37,17 +39,32 @@ namespace orbit
             const PassEvent& right
         ) const;
 
+        // 삼분 탐색 기반 극값 계산
+        PassEvent refineExtremum(
+            const SGP4Propagator& propagator,
+            const Observer& observer,
+            const TimeUtils::TimePoint& start,
+            const TimeUtils::TimePoint& end,
+            const PassEvent& initialBest,
+            ExtremumType type
+        ) const;
+
+        // 위성 통과 결과 정밀화
+        void finalizePass(
+            const SGP4Propagator& propagator,
+            const Observer& observer,
+            PassPrediction& pass
+        ) const;
+
     public:
-        // 생성자
         explicit PassPredictor(
             const PassSearchConfig& config = {}
         );
 
-        // 탐색 설정 반환
         const PassSearchConfig&
         getConfig() const;
 
-        // 특정 시점의 관측 정보 계산
+        // 특정 시점의 관측 정보
         PassEvent evaluate(
             const SGP4Propagator& propagator,
             const Observer& observer,
@@ -59,7 +76,7 @@ namespace orbit
             const PassEvent& event
         ) const;
 
-        // 일정 기간 동안 위성 통과 탐색
+        // 위성 통과 탐색
         std::vector<PassPrediction> predictPasses(
             const SGP4Propagator& propagator,
             const Observer& observer,

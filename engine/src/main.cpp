@@ -5,6 +5,7 @@
 #include <chrono>
 #include <cmath>
 #include <string>
+#include <stdexcept>
 
 #include "core/TimeUtils.hpp"
 #include "satellite/OMMParser.hpp"
@@ -14,7 +15,7 @@
 
 using namespace orbit;
 
-// 특정 시점의 관측 정보 출력
+// 관측 정보 출력
 void printEvent(
     const std::string& label,
     const PassEvent& event
@@ -50,7 +51,77 @@ void printEvent(
               << " km\n\n";
 }
 
-// 위성 통과 결과 출력
+// 위성 통과 결과 검증
+bool validatePass(
+    const PassPrediction& pass
+)
+{
+    // 시작 및 종료 시각 검증
+    if (pass.aos.timestamp >
+        pass.los.timestamp)
+    {
+        return false;
+    }
+
+    // 최대 고도각 시각 검증
+    if (pass.maxElevation.timestamp <
+            pass.aos.timestamp ||
+        pass.maxElevation.timestamp >
+            pass.los.timestamp)
+    {
+        return false;
+    }
+
+    // 최근접 시점 존재 여부
+    if (!pass.closestApproach.has_value())
+    {
+        return false;
+    }
+
+    const auto& closest =
+        *pass.closestApproach;
+
+    // 최근접 시각 검증
+    if (closest.timestamp <
+            pass.aos.timestamp ||
+        closest.timestamp >
+            pass.los.timestamp)
+    {
+        return false;
+    }
+
+    constexpr double EPSILON = 1e-8;
+
+    // 최대 고도각 검증
+    if (pass.maxElevation.observation.elevation
+            + EPSILON <
+        pass.aos.observation.elevation ||
+        pass.maxElevation.observation.elevation
+            + EPSILON <
+        pass.los.observation.elevation ||
+        pass.maxElevation.observation.elevation
+            + EPSILON <
+        closest.observation.elevation)
+    {
+        return false;
+    }
+
+    // 최소 거리 검증
+    if (closest.observation.range >
+            pass.aos.observation.range + EPSILON ||
+        closest.observation.range >
+            pass.los.observation.range + EPSILON ||
+        closest.observation.range >
+            pass.maxElevation.observation.range
+                + EPSILON)
+    {
+        return false;
+    }
+
+    return true;
+}
+
+// 위성 통과 정보 출력
 void printPass(
     const PassPrediction& pass,
     std::size_t index
@@ -69,7 +140,7 @@ void printPass(
     std::cout << "Observer: "
               << pass.observerName << "\n\n";
 
-    // 관측 시작 시점
+    // AOS
     printEvent(
         pass.clippedAtStart
             ? "START CLIPPED"
@@ -77,13 +148,22 @@ void printPass(
         pass.aos
     );
 
-    // 최대 고도각 시점
+    // 최대 고도각
     printEvent(
-        "MAX ELEVATION SAMPLE",
+        "MAXIMUM ELEVATION",
         pass.maxElevation
     );
 
-    // 관측 종료 시점
+    // 최근접 거리
+    if (pass.closestApproach.has_value())
+    {
+        printEvent(
+            "CLOSEST APPROACH (TCA)",
+            *pass.closestApproach
+        );
+    }
+
+    // LOS
     printEvent(
         pass.clippedAtEnd
             ? "END CLIPPED"
@@ -100,6 +180,34 @@ void printPass(
               << pass.getDurationSeconds()
               << " sec\n";
 
+    std::cout << "Maximum Elevation: "
+              << pass.maxElevation
+                     .observation.elevation
+              << " deg\n";
+
+    if (pass.closestApproach.has_value())
+    {
+        const auto& closest =
+            *pass.closestApproach;
+
+        std::cout << "Minimum Range: "
+                  << closest.observation.range
+                  << " km\n";
+
+        // 최대 고도각과 최근접 시각의 차이
+        const double timeDifference =
+            std::abs(
+                TimeUtils::minutesBetween(
+                    pass.maxElevation.timestamp,
+                    closest.timestamp
+                )
+            ) * 60.0;
+
+        std::cout << "Max Elevation - TCA Difference: "
+                  << timeDifference
+                  << " sec\n";
+    }
+
     std::cout << std::boolalpha;
 
     std::cout << "Clipped At Start: "
@@ -108,7 +216,7 @@ void printPass(
     std::cout << "Clipped At End: "
               << pass.clippedAtEnd << "\n";
 
-    // AOS 기준 고도각 오차
+    // 경계 고도각 오차
     if (!pass.clippedAtStart)
     {
         std::cout << "AOS Elevation Error: "
@@ -119,7 +227,6 @@ void printPass(
                   << " deg\n";
     }
 
-    // LOS 기준 고도각 오차
     if (!pass.clippedAtEnd)
     {
         std::cout << "LOS Elevation Error: "
@@ -130,7 +237,12 @@ void printPass(
                   << " deg\n";
     }
 
-    std::cout << "\n";
+    // 통과 결과 검증
+    std::cout << "Validation: "
+              << (validatePass(pass)
+                  ? "PASS"
+                  : "FAIL")
+              << "\n\n";
 }
 
 int main()
@@ -145,7 +257,7 @@ int main()
         std::cout << std::fixed
                   << std::setprecision(6);
 
-        // ISS 궤도 데이터 읽기
+        // ISS 데이터 읽기
         const auto records =
             OMMParser::loadFromFile(
                 "data/samples/iss.csv"
@@ -157,7 +269,7 @@ int main()
         SGP4Propagator propagator;
         propagator.initialize(iss);
 
-        // 지상 관측자 설정
+        // 지상 관측자
         Observer observer(
             "Cheonan",
             GeodeticCoordinate{
@@ -167,7 +279,7 @@ int main()
             }
         );
 
-        // 통과 탐색 설정
+        // 위성 통과 탐색 설정
         PassSearchConfig config;
 
         config.minElevation = 10.0;
@@ -176,18 +288,16 @@ int main()
 
         PassPredictor predictor(config);
 
-        // 탐색 시작 시각
+        // Epoch부터 24시간 탐색
         const auto start =
             propagator.getEpoch();
 
-        // 탐색 종료 시각 (24시간 후)
         const auto end =
             TimeUtils::addMinutes(
                 start,
                 1440.0
             );
 
-        // 탐색 설정 출력
         std::cout << "[SEARCH CONFIGURATION]\n";
 
         std::cout << "Satellite: "
@@ -220,7 +330,6 @@ int main()
         const auto benchmarkStart =
             std::chrono::steady_clock::now();
 
-        // 위성 통과 탐색
         const auto passes =
             predictor.predictPasses(
                 propagator,
@@ -240,42 +349,97 @@ int main()
         > elapsed =
             benchmarkEnd - benchmarkStart;
 
-        // 통과 결과 출력
+        double totalDuration = 0.0;
+
+        std::size_t passed = 0;
+        std::size_t failed = 0;
+
+        const PassPrediction* bestPass = nullptr;
+        const PassPrediction* nearestPass = nullptr;
+
+        // 통과 결과 출력 및 통계 계산
         for (std::size_t i = 0;
              i < passes.size();
              ++i)
         {
-            printPass(
-                passes[i],
-                i + 1
-            );
-        }
+            const auto& pass = passes[i];
 
-        // 전체 관측 지속 시간
-        double totalDuration = 0.0;
+            printPass(pass, i + 1);
 
-        for (const auto& pass : passes)
-        {
             totalDuration +=
                 pass.getDurationMinutes();
+
+            if (validatePass(pass))
+            {
+                ++passed;
+            }
+            else
+            {
+                ++failed;
+            }
+
+            // 가장 높은 고도각의 통과
+            if (bestPass == nullptr ||
+                pass.maxElevation.observation.elevation >
+                bestPass->maxElevation
+                    .observation.elevation)
+            {
+                bestPass = &pass;
+            }
+
+            // 가장 가까운 통과
+            if (pass.closestApproach.has_value())
+            {
+                if (nearestPass == nullptr ||
+                    pass.closestApproach
+                        ->observation.range <
+                    nearestPass->closestApproach
+                        ->observation.range)
+                {
+                    nearestPass = &pass;
+                }
+            }
         }
 
-        // 최종 결과 출력
+        // 전체 요약
         std::cout << "====================================\n";
         std::cout << "             SUMMARY                \n";
         std::cout << "====================================\n";
 
         std::cout << "Total Passes: "
-                  << passes.size()
-                  << "\n";
+                  << passes.size() << "\n";
 
         std::cout << "Total Pass Duration: "
-                  << totalDuration
-                  << " min\n";
+                  << totalDuration << " min\n";
 
         std::cout << "Execution Time: "
-                  << elapsed.count()
-                  << " ms\n";
+                  << elapsed.count() << " ms\n";
+
+        std::cout << "Validated Passes: "
+                  << passed << "\n";
+
+        std::cout << "Failed Validations: "
+                  << failed << "\n\n";
+
+        // 가장 높은 고도각
+        if (bestPass != nullptr)
+        {
+            printEvent(
+                "BEST ELEVATION PASS",
+                bestPass->maxElevation
+            );
+        }
+
+        // 가장 가까운 위성 통과
+        if (nearestPass != nullptr)
+        {
+            printEvent(
+                "NEAREST PASS",
+                *nearestPass->closestApproach
+            );
+        }
+
+        return failed == 0 ? 0 : 1;
     }
     catch (const std::exception& error)
     {
@@ -284,6 +448,4 @@ int main()
 
         return 1;
     }
-
-    return 0;
 }

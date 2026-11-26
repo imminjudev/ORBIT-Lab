@@ -6,40 +6,10 @@
 #include "core/TimeUtils.hpp"
 #include "satellite/OMMParser.hpp"
 #include "propagation/SGP4Propagator.hpp"
-#include "coordinates/CoordinateTransform.hpp"
 #include "observation/Observer.hpp"
+#include "observation/PassPredictor.hpp"
 
 using namespace orbit;
-
-void printObservation(
-    const TopocentricCoordinate& observation
-)
-{
-    std::cout << "Azimuth: ";
-
-    if (observation.azimuthDefined)
-    {
-        std::cout << observation.azimuth
-                  << " deg\n";
-    }
-    else
-    {
-        std::cout << "Undefined\n";
-    }
-
-    std::cout << "Elevation: "
-              << observation.elevation
-              << " deg\n";
-
-    std::cout << "Range: "
-              << observation.range
-              << " km\n";
-
-    std::cout << "Above Horizon: "
-              << std::boolalpha
-              << observation.isAboveHorizon()
-              << "\n\n";
-}
 
 int main()
 {
@@ -51,9 +21,8 @@ int main()
     try
     {
         std::cout << std::fixed
-                  << std::setprecision(8);
+                  << std::setprecision(6);
 
-        // ISS 데이터 읽기
         const auto records =
             OMMParser::loadFromFile(
                 "data/samples/iss.csv"
@@ -64,7 +33,6 @@ int main()
         SGP4Propagator propagator;
         propagator.initialize(iss);
 
-        // 관측자 설정
         Observer observer(
             "Cheonan",
             GeodeticCoordinate{
@@ -74,111 +42,109 @@ int main()
             }
         );
 
-        const auto location =
-            observer.getLocation();
+        PassSearchConfig config;
 
-        std::cout << "[OBSERVER]\n";
+        config.minElevation = 10.0;
+        config.stepSeconds = 30.0;
+        config.timeTolerance = 0.1;
 
-        std::cout << "Name: "
-                  << observer.getName() << "\n";
+        PassPredictor predictor(config);
 
-        std::cout << "Latitude: "
-                  << location.latitude << " deg\n";
-
-        std::cout << "Longitude: "
-                  << location.longitude << " deg\n";
-
-        std::cout << "Altitude: "
-                  << location.altitude << " km\n\n";
-
-        // 재현 가능한 테스트를 위해 Epoch 사용
-        const auto time =
+        const auto start =
             propagator.getEpoch();
 
-        const auto teme =
-            propagator.propagate(time);
-
-        const auto ecef =
-            CoordinateTransform::temeToECEF(teme);
-
-        const auto observation =
-            CoordinateTransform::ecefToTopocentric(
-                ecef.position,
-                observer.getLocation()
+        const auto end =
+            TimeUtils::addMinutes(
+                start, 1440.0
             );
 
-        std::cout << "[SATELLITE]\n";
+        std::cout << "[PASS SEARCH TEST]\n";
 
-        std::cout << "Name: "
+        std::cout << "Satellite: "
                   << iss.name << "\n";
 
-        std::cout << "UTC: "
-                  << TimeUtils::toISO8601(time)
-                  << "\n\n";
+        std::cout << "Observer: "
+                  << observer.getName() << "\n";
 
-        std::cout << "[ISS OBSERVATION]\n";
+        std::cout << "Start UTC: "
+                  << TimeUtils::toISO8601(start)
+                  << "\n";
 
-        printObservation(observation);
+        std::cout << "End UTC: "
+                  << TimeUtils::toISO8601(end)
+                  << "\n";
 
-        // ENU 검증
-        std::cout << "[EAST TEST]\n";
+        std::cout << "Minimum Elevation: "
+                  << config.minElevation
+                  << " deg\n\n";
 
-        printObservation(
-            CoordinateTransform::enuToTopocentric(
-                Vector3(100.0, 0.0, 0.0)
-            )
-        );
+        int totalSamples = 0;
+        int visibleSamples = 0;
 
-        std::cout << "[NORTH TEST]\n";
+        // 24-hour scan with 10-minute intervals
+        for (int minute = 0;
+             minute <= 1440;
+             minute += 10)
+        {
+            const auto time =
+                TimeUtils::addMinutes(
+                    start,
+                    static_cast<double>(minute)
+                );
 
-        printObservation(
-            CoordinateTransform::enuToTopocentric(
-                Vector3(0.0, 100.0, 0.0)
-            )
-        );
+            const auto event =
+                predictor.evaluate(
+                    propagator,
+                    observer,
+                    time
+                );
 
-        std::cout << "[ZENITH TEST]\n";
+            ++totalSamples;
 
-        printObservation(
-            CoordinateTransform::enuToTopocentric(
-                Vector3(0.0, 0.0, 400.0)
-            )
-        );
+            if (predictor.isVisible(event))
+            {
+                ++visibleSamples;
 
-        std::cout << "[45 DEGREE TEST]\n";
+                std::cout << "[VISIBLE SAMPLE]\n";
 
-        printObservation(
-            CoordinateTransform::enuToTopocentric(
-                Vector3(100.0, 0.0, 100.0)
-            )
-        );
+                std::cout << "UTC: "
+                          << TimeUtils::toISO8601(
+                                 event.timestamp
+                             )
+                          << "\n";
 
-        std::cout << "[BELOW HORIZON TEST]\n";
+                std::cout << "Azimuth: ";
 
-        printObservation(
-            CoordinateTransform::enuToTopocentric(
-                Vector3(0.0, 100.0, -100.0)
-            )
-        );
-
-        // 관측자 ECEF 위치 바로 위에 위성 생성
-        const auto overheadPosition =
-            CoordinateTransform::geodeticToECEF(
-                GeodeticCoordinate{
-                    location.latitude,
-                    location.longitude,
-                    location.altitude + 400.0
+                if (event.observation.azimuthDefined)
+                {
+                    std::cout
+                        << event.observation.azimuth
+                        << " deg\n";
                 }
-            );
+                else
+                {
+                    std::cout << "Undefined\n";
+                }
 
-        std::cout << "[ECEF OVERHEAD TEST]\n";
+                std::cout << "Elevation: "
+                          << event.observation.elevation
+                          << " deg\n";
 
-        printObservation(
-            CoordinateTransform::ecefToTopocentric(
-                overheadPosition,
-                observer.getLocation()
-            )
-        );
+                std::cout << "Range: "
+                          << event.observation.range
+                          << " km\n\n";
+            }
+        }
+
+        std::cout << "====================================\n";
+        std::cout << "             SUMMARY                \n";
+        std::cout << "====================================\n";
+
+        std::cout << "Total Samples: "
+                  << totalSamples << "\n";
+
+        std::cout << "Visible Samples: "
+                  << visibleSamples << "\n";
     }
     catch (const std::exception& error)
     {

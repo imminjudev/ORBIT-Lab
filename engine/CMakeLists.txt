@@ -32,6 +32,7 @@ add_library(orbit_core STATIC
     src/propagation/SGP4Propagator.cpp
     src/coordinates/CoordinateTransform.cpp
     src/observation/Observer.cpp
+    src/observation/PassPredictor.cpp
 )
 
 target_include_directories(orbit_core PUBLIC

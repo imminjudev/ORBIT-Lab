@@ -7,7 +7,7 @@ project(
     LANGUAGES CXX
 )
 
-# C++ 표준 설정
+# C++ Standard
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
@@ -21,18 +21,24 @@ target_include_directories(sgp4 PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/external/sgp4
 )
 
-# ORBIT Core Engine Library
+# ORBIT Core Engine
 add_library(orbit_core STATIC
     src/core/Vector3.cpp
     src/core/TimeUtils.cpp
+
     src/satellite/Satellite.cpp
     src/satellite/SatelliteState.cpp
     src/satellite/TLEParser.cpp
     src/satellite/OMMParser.cpp
+
     src/propagation/SGP4Propagator.cpp
+
     src/coordinates/CoordinateTransform.cpp
+
     src/observation/Observer.cpp
     src/observation/PassPredictor.cpp
+
+    src/astronomy/SolarPositionCalculator.cpp
 )
 
 target_include_directories(orbit_core PUBLIC
@@ -52,7 +58,7 @@ target_link_libraries(orbit_engine PRIVATE
     orbit_core
 )
 
-# SGP4 Test Application
+# SGP4 Verification Test
 add_executable(sgp4_test
     tests/SGP4Test.cpp
 )
@@ -63,7 +69,12 @@ target_link_libraries(sgp4_test PRIVATE
 
 # Compiler Options
 if(MSVC)
-    foreach(target orbit_core orbit_engine sgp4_test)
+
+    foreach(target
+        orbit_core
+        orbit_engine
+        sgp4_test
+    )
         target_compile_options(${target} PRIVATE
             /W4
             /utf-8
@@ -73,14 +84,21 @@ if(MSVC)
     target_compile_definitions(sgp4 PRIVATE
         _CRT_SECURE_NO_WARNINGS
     )
+
 else()
-    foreach(target orbit_core orbit_engine sgp4_test)
+
+    foreach(target
+        orbit_core
+        orbit_engine
+        sgp4_test
+    )
         target_compile_options(${target} PRIVATE
             -Wall
             -Wextra
             -Wpedantic
         )
     endforeach()
+
 endif()
 
 # CTest

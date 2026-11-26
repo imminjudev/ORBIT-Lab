@@ -2,246 +2,98 @@
 #include <iostream>
 #include <iomanip>
 #include <exception>
-#include <chrono>
-#include <cmath>
 #include <string>
-#include <stdexcept>
+#include <cmath>
 
 #include "core/TimeUtils.hpp"
+#include "core/Vector3.hpp"
+
 #include "satellite/OMMParser.hpp"
 #include "propagation/SGP4Propagator.hpp"
+
 #include "observation/Observer.hpp"
 #include "observation/PassPredictor.hpp"
 
+#include "astronomy/SolarPositionCalculator.hpp"
+
 using namespace orbit;
 
-// 관측 정보 출력
-void printEvent(
-    const std::string& label,
-    const PassEvent& event
+// 벡터 출력
+void printVector(
+    const Vector3& vector
 )
 {
-    std::cout << "[" << label << "]\n";
+    std::cout << "("
+              << vector.getX() << ", "
+              << vector.getY() << ", "
+              << vector.getZ() << ")";
+}
 
+// 태양 위치 출력
+void printSolarPosition(
+    const SolarPosition& sun
+)
+{
     std::cout << "UTC: "
               << TimeUtils::toISO8601(
-                     event.timestamp
+                     sun.timestamp
                  )
               << "\n";
 
-    std::cout << "Azimuth: ";
+    std::cout << "Sun Position: ";
 
-    if (event.observation.azimuthDefined)
+    printVector(sun.equatorialPosition);
+
+    std::cout << " km\n";
+
+    std::cout << "Distance: "
+              << sun.distanceAU
+              << " AU\n";
+
+    std::cout << "Distance: "
+              << sun.distanceKm
+              << " km\n";
+
+    std::cout << "Right Ascension: "
+              << sun.rightAscension
+              << " deg\n";
+
+    std::cout << "Declination: "
+              << sun.declination
+              << " deg\n\n";
+}
+
+// 관측자 기준 태양 정보 출력
+void printSolarObservation(
+    const SolarObservation& observation
+)
+{
+    std::cout << "Solar Azimuth: ";
+
+    if (observation.azimuthDefined)
     {
-        std::cout
-            << event.observation.azimuth
-            << " deg\n";
+        std::cout << observation.azimuth
+                  << " deg\n";
     }
     else
     {
         std::cout << "Undefined\n";
     }
 
-    std::cout << "Elevation: "
-              << event.observation.elevation
+    std::cout << "Solar Elevation: "
+              << observation.elevation
               << " deg\n";
 
-    std::cout << "Range: "
-              << event.observation.range
-              << " km\n\n";
-}
+    std::cout << "Twilight: "
+              << SolarPositionCalculator
+                    ::twilightToString(
+                        observation.twilight
+                    )
+              << "\n";
 
-// 위성 통과 결과 검증
-bool validatePass(
-    const PassPrediction& pass
-)
-{
-    // 시작 및 종료 시각 검증
-    if (pass.aos.timestamp >
-        pass.los.timestamp)
-    {
-        return false;
-    }
-
-    // 최대 고도각 시각 검증
-    if (pass.maxElevation.timestamp <
-            pass.aos.timestamp ||
-        pass.maxElevation.timestamp >
-            pass.los.timestamp)
-    {
-        return false;
-    }
-
-    // 최근접 시점 존재 여부
-    if (!pass.closestApproach.has_value())
-    {
-        return false;
-    }
-
-    const auto& closest =
-        *pass.closestApproach;
-
-    // 최근접 시각 검증
-    if (closest.timestamp <
-            pass.aos.timestamp ||
-        closest.timestamp >
-            pass.los.timestamp)
-    {
-        return false;
-    }
-
-    constexpr double EPSILON = 1e-8;
-
-    // 최대 고도각 검증
-    if (pass.maxElevation.observation.elevation
-            + EPSILON <
-        pass.aos.observation.elevation ||
-        pass.maxElevation.observation.elevation
-            + EPSILON <
-        pass.los.observation.elevation ||
-        pass.maxElevation.observation.elevation
-            + EPSILON <
-        closest.observation.elevation)
-    {
-        return false;
-    }
-
-    // 최소 거리 검증
-    if (closest.observation.range >
-            pass.aos.observation.range + EPSILON ||
-        closest.observation.range >
-            pass.los.observation.range + EPSILON ||
-        closest.observation.range >
-            pass.maxElevation.observation.range
-                + EPSILON)
-    {
-        return false;
-    }
-
-    return true;
-}
-
-// 위성 통과 정보 출력
-void printPass(
-    const PassPrediction& pass,
-    std::size_t index
-)
-{
-    std::cout << "====================================\n";
-    std::cout << "PASS #" << index << "\n";
-    std::cout << "====================================\n";
-
-    std::cout << "Satellite: "
-              << pass.satelliteName << "\n";
-
-    std::cout << "NORAD ID: "
-              << pass.noradId << "\n";
-
-    std::cout << "Observer: "
-              << pass.observerName << "\n\n";
-
-    // AOS
-    printEvent(
-        pass.clippedAtStart
-            ? "START CLIPPED"
-            : "AOS REFINED",
-        pass.aos
-    );
-
-    // 최대 고도각
-    printEvent(
-        "MAXIMUM ELEVATION",
-        pass.maxElevation
-    );
-
-    // 최근접 거리
-    if (pass.closestApproach.has_value())
-    {
-        printEvent(
-            "CLOSEST APPROACH (TCA)",
-            *pass.closestApproach
-        );
-    }
-
-    // LOS
-    printEvent(
-        pass.clippedAtEnd
-            ? "END CLIPPED"
-            : "LOS REFINED",
-        pass.los
-    );
-
-    // 통과 지속 시간
-    std::cout << "Duration: "
-              << pass.getDurationMinutes()
-              << " min\n";
-
-    std::cout << "Duration: "
-              << pass.getDurationSeconds()
-              << " sec\n";
-
-    std::cout << "Maximum Elevation: "
-              << pass.maxElevation
-                     .observation.elevation
-              << " deg\n";
-
-    if (pass.closestApproach.has_value())
-    {
-        const auto& closest =
-            *pass.closestApproach;
-
-        std::cout << "Minimum Range: "
-                  << closest.observation.range
-                  << " km\n";
-
-        // 최대 고도각과 최근접 시각의 차이
-        const double timeDifference =
-            std::abs(
-                TimeUtils::minutesBetween(
-                    pass.maxElevation.timestamp,
-                    closest.timestamp
-                )
-            ) * 60.0;
-
-        std::cout << "Max Elevation - TCA Difference: "
-                  << timeDifference
-                  << " sec\n";
-    }
-
-    std::cout << std::boolalpha;
-
-    std::cout << "Clipped At Start: "
-              << pass.clippedAtStart << "\n";
-
-    std::cout << "Clipped At End: "
-              << pass.clippedAtEnd << "\n";
-
-    // 경계 고도각 오차
-    if (!pass.clippedAtStart)
-    {
-        std::cout << "AOS Elevation Error: "
-                  << std::abs(
-                         pass.aos.observation.elevation
-                         - pass.minElevation
-                     )
-                  << " deg\n";
-    }
-
-    if (!pass.clippedAtEnd)
-    {
-        std::cout << "LOS Elevation Error: "
-                  << std::abs(
-                         pass.los.observation.elevation
-                         - pass.minElevation
-                     )
-                  << " deg\n";
-    }
-
-    // 통과 결과 검증
-    std::cout << "Validation: "
-              << (validatePass(pass)
-                  ? "PASS"
-                  : "FAIL")
+    std::cout << "Dark Enough (-6 deg): "
+              << std::boolalpha
+              << observation.isDarkEnough()
               << "\n\n";
 }
 
@@ -257,19 +109,54 @@ int main()
         std::cout << std::fixed
                   << std::setprecision(6);
 
-        // ISS 데이터 읽기
-        const auto records =
-            OMMParser::loadFromFile(
-                "data/samples/iss.csv"
+        // --------------------------------
+        // 1. J2000 태양 위치 테스트
+        // --------------------------------
+
+        const auto j2000 =
+            TimeUtils::parseISO8601(
+                "2000-01-01T12:00:00Z"
             );
 
-        const auto& iss = records.at(0);
+        const auto j2000Sun =
+            SolarPositionCalculator::calculate(
+                j2000
+            );
 
-        // SGP4 초기화
-        SGP4Propagator propagator;
-        propagator.initialize(iss);
+        std::cout << "[J2000 SOLAR TEST]\n";
 
-        // 지상 관측자
+        printSolarPosition(j2000Sun);
+
+        // 태양 위치 벡터 길이 검증
+        const double vectorError =
+            std::abs(
+                j2000Sun.equatorialPosition
+                    .magnitude()
+                - j2000Sun.distanceKm
+            );
+
+        const bool solarTestPassed =
+            std::isfinite(vectorError) &&
+            vectorError < 0.001 &&
+            j2000Sun.distanceAU > 0.98 &&
+            j2000Sun.distanceAU < 0.99 &&
+            j2000Sun.declination > -24.0 &&
+            j2000Sun.declination < -22.0;
+
+        std::cout << "Vector Length Error: "
+                  << vectorError
+                  << " km\n";
+
+        std::cout << "Validation: "
+                  << (solarTestPassed
+                      ? "PASS"
+                      : "FAIL")
+                  << "\n\n";
+
+        // --------------------------------
+        // 2. 관측자 설정
+        // --------------------------------
+
         Observer observer(
             "Cheonan",
             GeodeticCoordinate{
@@ -279,7 +166,136 @@ int main()
             }
         );
 
-        // 위성 통과 탐색 설정
+        std::cout << "[OBSERVER]\n";
+
+        std::cout << "Name: "
+                  << observer.getName()
+                  << "\n";
+
+        std::cout << "Latitude: "
+                  << observer.getLocation()
+                         .latitude
+                  << " deg\n";
+
+        std::cout << "Longitude: "
+                  << observer.getLocation()
+                         .longitude
+                  << " deg\n\n";
+
+        // --------------------------------
+        // 3. 박명 상태 테스트
+        // --------------------------------
+
+        std::cout << "[TWILIGHT TEST]\n";
+
+        const double testAngles[] = {
+            20.0,
+            -3.0,
+            -9.0,
+            -15.0,
+            -25.0
+        };
+
+        const TwilightType expected[] = {
+            TwilightType::Daylight,
+            TwilightType::Civil,
+            TwilightType::Nautical,
+            TwilightType::Astronomical,
+            TwilightType::Night
+        };
+
+        int twilightPassed = 0;
+
+        for (int i = 0; i < 5; ++i)
+        {
+            const auto type =
+                SolarPositionCalculator
+                    ::classifyTwilight(
+                        testAngles[i]
+                    );
+
+            const bool success =
+                type == expected[i];
+
+            if (success)
+            {
+                ++twilightPassed;
+            }
+
+            std::cout
+                << testAngles[i]
+                << " deg -> "
+                << SolarPositionCalculator
+                      ::twilightToString(type)
+                << " ["
+                << (success ? "PASS" : "FAIL")
+                << "]\n";
+        }
+
+        std::cout << "\n";
+
+        // --------------------------------
+        // 4. 24시간 태양 고도각 변화
+        // --------------------------------
+
+        // 2026-11-26 00:00 KST
+        const auto dayStart =
+            TimeUtils::parseISO8601(
+                "2026-11-25T15:00:00Z"
+            );
+
+        std::cout << "[24-HOUR SOLAR SCAN]\n\n";
+
+        // 3시간 간격으로 태양 위치 계산
+        for (int hour = 0;
+             hour <= 24;
+             hour += 3)
+        {
+            const auto time =
+                TimeUtils::addMinutes(
+                    dayStart,
+                    hour * 60.0
+                );
+
+            const auto sun =
+                SolarPositionCalculator
+                    ::calculate(time);
+
+            const auto observation =
+                SolarPositionCalculator
+                    ::observe(
+                        sun,
+                        observer.getLocation()
+                    );
+
+            std::cout << "[KST +"
+                      << hour
+                      << " HOURS FROM MIDNIGHT]\n";
+
+            std::cout << "UTC: "
+                      << TimeUtils::toISO8601(time)
+                      << "\n";
+
+            printSolarObservation(
+                observation
+            );
+        }
+
+        // --------------------------------
+        // 5. ISS 통과 예측
+        // --------------------------------
+
+        const auto records =
+            OMMParser::loadFromFile(
+                "data/samples/iss.csv"
+            );
+
+        const auto& iss = records.at(0);
+
+        SGP4Propagator propagator;
+
+        propagator.initialize(iss);
+
         PassSearchConfig config;
 
         config.minElevation = 10.0;
@@ -288,7 +304,6 @@ int main()
 
         PassPredictor predictor(config);
 
-        // Epoch부터 24시간 탐색
         const auto start =
             propagator.getEpoch();
 
@@ -297,38 +312,6 @@ int main()
                 start,
                 1440.0
             );
-
-        std::cout << "[SEARCH CONFIGURATION]\n";
-
-        std::cout << "Satellite: "
-                  << iss.name << "\n";
-
-        std::cout << "Observer: "
-                  << observer.getName() << "\n";
-
-        std::cout << "Start UTC: "
-                  << TimeUtils::toISO8601(start)
-                  << "\n";
-
-        std::cout << "End UTC: "
-                  << TimeUtils::toISO8601(end)
-                  << "\n";
-
-        std::cout << "Minimum Elevation: "
-                  << config.minElevation
-                  << " deg\n";
-
-        std::cout << "Search Step: "
-                  << config.stepSeconds
-                  << " sec\n";
-
-        std::cout << "Time Tolerance: "
-                  << config.timeTolerance
-                  << " sec\n\n";
-
-        // 성능 측정 시작
-        const auto benchmarkStart =
-            std::chrono::steady_clock::now();
 
         const auto passes =
             predictor.predictPasses(
@@ -340,111 +323,118 @@ int main()
                 end
             );
 
-        // 성능 측정 종료
-        const auto benchmarkEnd =
-            std::chrono::steady_clock::now();
+        std::cout
+            << "====================================\n";
 
-        const std::chrono::duration<
-            double, std::milli
-        > elapsed =
-            benchmarkEnd - benchmarkStart;
+        std::cout
+            << "      ISS SOLAR PASS ANALYSIS       \n";
 
-        double totalDuration = 0.0;
+        std::cout
+            << "====================================\n\n";
 
-        std::size_t passed = 0;
-        std::size_t failed = 0;
+        std::size_t darkPeakPasses = 0;
 
-        const PassPrediction* bestPass = nullptr;
-        const PassPrediction* nearestPass = nullptr;
+        // --------------------------------
+        // 6. 통과 시점의 태양 위치 계산
+        // --------------------------------
 
-        // 통과 결과 출력 및 통계 계산
         for (std::size_t i = 0;
              i < passes.size();
              ++i)
         {
             const auto& pass = passes[i];
 
-            printPass(pass, i + 1);
+            // 최대 고도각 시점
+            const auto peakTime =
+                pass.maxElevation.timestamp;
 
-            totalDuration +=
-                pass.getDurationMinutes();
+            // 해당 시점의 태양 위치
+            const auto sun =
+                SolarPositionCalculator
+                    ::calculate(peakTime);
 
-            if (validatePass(pass))
-            {
-                ++passed;
-            }
-            else
-            {
-                ++failed;
-            }
+            // 관측자 기준 태양 고도각
+            const auto solarObservation =
+                SolarPositionCalculator
+                    ::observe(
+                        sun,
+                        observer.getLocation()
+                    );
 
-            // 가장 높은 고도각의 통과
-            if (bestPass == nullptr ||
-                pass.maxElevation.observation.elevation >
-                bestPass->maxElevation
-                    .observation.elevation)
-            {
-                bestPass = &pass;
-            }
+            std::cout << "[PASS #"
+                      << i + 1
+                      << "]\n";
 
-            // 가장 가까운 통과
-            if (pass.closestApproach.has_value())
-            {
-                if (nearestPass == nullptr ||
-                    pass.closestApproach
-                        ->observation.range <
-                    nearestPass->closestApproach
-                        ->observation.range)
-                {
-                    nearestPass = &pass;
-                }
-            }
-        }
+            std::cout << "Peak UTC: "
+                      << TimeUtils::toISO8601(
+                             peakTime
+                         )
+                      << "\n";
 
-        // 전체 요약
-        std::cout << "====================================\n";
-        std::cout << "             SUMMARY                \n";
-        std::cout << "====================================\n";
+            std::cout << "Satellite Elevation: "
+                      << pass.maxElevation
+                             .observation.elevation
+                      << " deg\n";
 
-        std::cout << "Total Passes: "
-                  << passes.size() << "\n";
+            std::cout << "Satellite Range: "
+                      << pass.maxElevation
+                             .observation.range
+                      << " km\n";
 
-        std::cout << "Total Pass Duration: "
-                  << totalDuration << " min\n";
-
-        std::cout << "Execution Time: "
-                  << elapsed.count() << " ms\n";
-
-        std::cout << "Validated Passes: "
-                  << passed << "\n";
-
-        std::cout << "Failed Validations: "
-                  << failed << "\n\n";
-
-        // 가장 높은 고도각
-        if (bestPass != nullptr)
-        {
-            printEvent(
-                "BEST ELEVATION PASS",
-                bestPass->maxElevation
+            printSolarObservation(
+                solarObservation
             );
+
+            if (solarObservation.isDarkEnough())
+            {
+                ++darkPeakPasses;
+            }
         }
 
-        // 가장 가까운 위성 통과
-        if (nearestPass != nullptr)
-        {
-            printEvent(
-                "NEAREST PASS",
-                *nearestPass->closestApproach
-            );
-        }
+        // --------------------------------
+        // 7. 최종 요약
+        // --------------------------------
 
-        return failed == 0 ? 0 : 1;
+        std::cout
+            << "====================================\n";
+
+        std::cout
+            << "             SUMMARY                \n";
+
+        std::cout
+            << "====================================\n";
+
+        std::cout << "Solar Position Test: "
+                  << (solarTestPassed
+                      ? "PASS"
+                      : "FAIL")
+                  << "\n";
+
+        std::cout << "Twilight Tests: "
+                  << twilightPassed
+                  << " / 5\n";
+
+        std::cout << "Total Satellite Passes: "
+                  << passes.size()
+                  << "\n";
+
+        std::cout << "Passes With Dark Peak: "
+                  << darkPeakPasses
+                  << "\n";
+
+        std::cout << "Satellite Illumination: "
+                  << "NOT IMPLEMENTED\n";
+
+        return solarTestPassed &&
+               twilightPassed == 5
+                   ? 0
+                   : 1;
     }
     catch (const std::exception& error)
     {
         std::cerr << "[ERROR] "
-                  << error.what() << "\n";
+                  << error.what()
+                  << "\n";
 
         return 1;
     }

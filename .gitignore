@@ -1,0 +1,44 @@
+# CMake & Build
+build/
+out/
+CMakeFiles/
+CMakeCache.txt
+cmake-build-*/
+
+# C++ Compiled Files
+*.exe
+*.obj
+*.o
+*.dll
+*.lib
+*.pdb
+*.so
+
+# Visual Studio
+.vs/
+*.user
+*.suo
+
+# Backend
+.gradle/
+target/
+.idea/
+
+# Frontend
+node_modules/
+dist/
+
+# Environment
+.env
+.env.local
+
+# Dataset
+data/raw/*
+data/processed/*
+
+# Logs
+*.log
+
+# OS
+Thumbs.db
+.DS_Store

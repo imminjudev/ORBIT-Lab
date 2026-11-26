@@ -37,6 +37,7 @@ add_library(orbit_core STATIC
 
     src/observation/Observer.cpp
     src/observation/PassPredictor.cpp
+    src/observation/OpticalVisibilityAnalyzer.cpp
 
     src/astronomy/SolarPositionCalculator.cpp
     src/astronomy/EclipseCalculator.cpp

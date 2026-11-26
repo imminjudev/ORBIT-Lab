@@ -2,8 +2,9 @@
 #include <iostream>
 #include <iomanip>
 #include <exception>
-#include <string>
 #include <chrono>
+#include <string>
+#include <cmath>
 
 #include "core/TimeUtils.hpp"
 
@@ -12,39 +13,236 @@
 
 #include "observation/Observer.hpp"
 #include "observation/PassPredictor.hpp"
+#include "observation/OpticalVisibilityAnalyzer.hpp"
 
 #include "astronomy/SolarPositionCalculator.hpp"
 #include "astronomy/EclipseCalculator.hpp"
 
 using namespace orbit;
 
-// 조명 상태 출력
-void printEclipse(
-    const EclipseState& state
+// 특정 시점의 광학 관측 상태 출력
+void printState(
+    const std::string& label,
+    const OpticalVisibilityState& state
 )
 {
+    std::cout << "[" << label << "]\n";
+
+    std::cout << "UTC: "
+              << TimeUtils::toISO8601(
+                     state.timestamp
+                 )
+              << "\n";
+
+    std::cout << "Satellite Azimuth: ";
+
+    if (state.satelliteObservation.azimuthDefined)
+    {
+        std::cout
+            << state.satelliteObservation.azimuth
+            << " deg\n";
+    }
+    else
+    {
+        std::cout << "Undefined\n";
+    }
+
+    std::cout << "Satellite Elevation: "
+              << state.satelliteObservation.elevation
+              << " deg\n";
+
+    std::cout << "Satellite Range: "
+              << state.satelliteObservation.range
+              << " km\n";
+
+    std::cout << "Solar Elevation: "
+              << state.solarObservation.elevation
+              << " deg\n";
+
+    std::cout << "Twilight: "
+              << SolarPositionCalculator
+                    ::twilightToString(
+                        state.solarObservation.twilight
+                    )
+              << "\n";
+
     std::cout << "Eclipse Type: "
               << EclipseCalculator::typeToString(
-                     state.type
+                     state.eclipseState.type
                  )
               << "\n";
 
     std::cout << "Illumination: "
-              << state.illuminationFraction
+              << state.eclipseState.illuminationFraction
                  * 100.0
               << " %\n";
 
-    std::cout << "Earth Angular Radius: "
-              << state.earthAngularRadius
-              << " deg\n";
+    std::cout << std::boolalpha;
 
-    std::cout << "Sun Angular Radius: "
-              << state.sunAngularRadius
-              << " deg\n";
+    std::cout << "Elevation Satisfied: "
+              << state.elevationSatisfied
+              << "\n";
 
-    std::cout << "Angular Separation: "
-              << state.angularSeparation
-              << " deg\n";
+    std::cout << "Darkness Satisfied: "
+              << state.darknessSatisfied
+              << "\n";
+
+    std::cout << "Illumination Satisfied: "
+              << state.illuminationSatisfied
+              << "\n";
+
+    std::cout << "Optical Candidate: "
+              << state.isVisible()
+              << "\n\n";
+}
+
+// 광학 관측 후보 구간 검증
+bool validateWindow(
+    const OpticalObservationWindow& window,
+    const PassPrediction& pass,
+    const OpticalVisibilityConfig& config
+)
+{
+    // 시작 및 종료 시각 검사
+    if (window.start.timestamp >=
+        window.end.timestamp)
+    {
+        return false;
+    }
+
+    // 위성 통과 구간 내부인지 검사
+    if (window.start.timestamp <
+            pass.aos.timestamp ||
+        window.end.timestamp >
+            pass.los.timestamp)
+    {
+        return false;
+    }
+
+    // 최적 관측 시각 검사
+    if (window.bestObservation.timestamp <
+            window.start.timestamp ||
+        window.bestObservation.timestamp >
+            window.end.timestamp)
+    {
+        return false;
+    }
+
+    // 위성 식별 정보 검사
+    if (window.noradId != pass.noradId ||
+        window.observerName != pass.observerName)
+    {
+        return false;
+    }
+
+    // 각 관측 시점의 조건 검사
+    const auto satisfies =
+        [&](const OpticalVisibilityState& state)
+    {
+        return
+            state.isVisible() &&
+
+            std::isfinite(
+                state.satelliteObservation.elevation
+            ) &&
+
+            std::isfinite(
+                state.solarObservation.elevation
+            ) &&
+
+            std::isfinite(
+                state.eclipseState.illuminationFraction
+            ) &&
+
+            state.satelliteObservation.elevation
+                >= config.minElevation &&
+
+            state.solarObservation.elevation
+                <= config.maxSolarElevation &&
+
+            state.eclipseState.illuminationFraction
+                >= config.minIllumination &&
+
+            state.eclipseState.illuminationFraction
+                <= 1.0;
+    };
+
+    if (!satisfies(window.start) ||
+        !satisfies(window.end) ||
+        !satisfies(window.bestObservation))
+    {
+        return false;
+    }
+
+    // 최적 샘플 고도각 검사
+    if (window.bestObservation
+            .satelliteObservation.elevation <
+        window.start.satelliteObservation.elevation ||
+
+        window.bestObservation
+            .satelliteObservation.elevation <
+        window.end.satelliteObservation.elevation)
+    {
+        return false;
+    }
+
+    return true;
+}
+
+// 광학 관측 후보 구간 출력
+void printWindow(
+    const OpticalObservationWindow& window,
+    std::size_t index
+)
+{
+    std::cout
+        << "------------------------------------\n";
+
+    std::cout
+        << "OPTICAL WINDOW #" << index << "\n";
+
+    std::cout
+        << "------------------------------------\n";
+
+    std::cout << "Satellite: "
+              << window.satelliteName
+              << "\n";
+
+    std::cout << "Observer: "
+              << window.observerName
+              << "\n\n";
+
+    printState(
+        "OPTICAL START",
+        window.start
+    );
+
+    printState(
+        "BEST OBSERVATION SAMPLE",
+        window.bestObservation
+    );
+
+    printState(
+        "OPTICAL END",
+        window.end
+    );
+
+    std::cout << "Optical Duration: "
+              << window.getDurationSeconds()
+              << " sec\n";
+
+    std::cout << "Optical Duration: "
+              << window.getDurationMinutes()
+              << " min\n";
+
+    std::cout << "Clipped At Pass Start: "
+              << std::boolalpha
+              << window.clippedAtStart
+              << "\n";
+
+    std::cout << "Clipped At Pass End: "
+              << window.clippedAtEnd
+              << "\n";
 }
 
 int main()
@@ -66,7 +264,10 @@ int main()
         std::cout << std::fixed
                   << std::setprecision(6);
 
-        // ISS 궤도 데이터 읽기
+        // --------------------------------
+        // 1. ISS 데이터 읽기
+        // --------------------------------
+
         const auto records =
             OMMParser::loadFromFile(
                 "data/samples/iss.csv"
@@ -78,7 +279,10 @@ int main()
 
         propagator.initialize(iss);
 
-        // 지상 관측자 설정
+        // --------------------------------
+        // 2. 관측자 설정
+        // --------------------------------
+
         Observer observer(
             "Cheonan",
             GeodeticCoordinate{
@@ -88,12 +292,54 @@ int main()
             }
         );
 
-        const auto epoch =
+        // --------------------------------
+        // 3. 위성 통과 탐색 설정
+        // --------------------------------
+
+        PassSearchConfig passConfig;
+
+        passConfig.minElevation = 10.0;
+        passConfig.stepSeconds = 30.0;
+        passConfig.timeTolerance = 0.1;
+
+        PassPredictor predictor(passConfig);
+
+        // --------------------------------
+        // 4. 광학 관측 조건 설정
+        // --------------------------------
+
+        OpticalVisibilityConfig opticalConfig;
+
+        opticalConfig.minElevation = 10.0;
+
+        opticalConfig.maxSolarElevation = -6.0;
+
+        opticalConfig.minIllumination = 0.1;
+
+        opticalConfig.stepSeconds = 5.0;
+
+        opticalConfig.timeTolerance = 0.1;
+
+        OpticalVisibilityAnalyzer analyzer(
+            opticalConfig
+        );
+
+        // --------------------------------
+        // 5. 탐색 기간 설정
+        // --------------------------------
+
+        const auto start =
             propagator.getEpoch();
 
-        std::cout << "[SATELLITE]\n";
+        const auto end =
+            TimeUtils::addMinutes(
+                start,
+                1440.0
+            );
 
-        std::cout << "Name: "
+        std::cout << "[CONFIGURATION]\n";
+
+        std::cout << "Satellite: "
                   << iss.name
                   << "\n";
 
@@ -101,162 +347,44 @@ int main()
                   << iss.noradId
                   << "\n";
 
-        std::cout << "Epoch: "
-                  << TimeUtils::toISO8601(epoch)
-                  << "\n\n";
-
-        // --------------------------------
-        // 1. Epoch 시각 조명 상태
-        // --------------------------------
-
-        const auto satellite =
-            propagator.propagate(epoch);
-
-        const auto sun =
-            SolarPositionCalculator::calculate(
-                epoch
-            );
-
-        const auto eclipse =
-            EclipseCalculator::calculate(
-                satellite,
-                sun
-            );
-
-        std::cout << "[EPOCH ECLIPSE STATE]\n";
-
-        printEclipse(eclipse);
-
-        std::cout << "\n";
-
-        // --------------------------------
-        // 2. 100분 조명 상태 탐색
-        // --------------------------------
-
-        std::cout
-            << "====================================\n";
-
-        std::cout
-            << "       ORBIT ILLUMINATION SCAN      \n";
-
-        std::cout
-            << "====================================\n\n";
-
-        int sunlitSamples = 0;
-        int penumbraSamples = 0;
-        int umbraSamples = 0;
-        int antumbraSamples = 0;
-
-        bool firstSample = true;
-
-        EclipseType previousType =
-            EclipseType::Sunlit;
-
-        // 1초 간격으로 100분 탐색
-        for (int second = 0;
-             second <= 6000;
-             ++second)
-        {
-            const auto time =
-                TimeUtils::addMinutes(
-                    epoch,
-                    second / 60.0
-                );
-
-            const auto satelliteState =
-                propagator.propagate(time);
-
-            const auto solarPosition =
-                SolarPositionCalculator
-                    ::calculate(time);
-
-            const auto state =
-                EclipseCalculator::calculate(
-                    satelliteState,
-                    solarPosition
-                );
-
-            switch (state.type)
-            {
-            case EclipseType::Sunlit:
-                ++sunlitSamples;
-                break;
-
-            case EclipseType::Penumbra:
-                ++penumbraSamples;
-                break;
-
-            case EclipseType::Umbra:
-                ++umbraSamples;
-                break;
-
-            case EclipseType::Antumbra:
-                ++antumbraSamples;
-                break;
-            }
-
-            // 조명 상태가 바뀔 때만 출력
-            if (firstSample ||
-                state.type != previousType)
-            {
-                std::cout << "[STATE CHANGE]\n";
-
-                std::cout << "Elapsed: "
-                          << second
-                          << " sec\n";
-
-                std::cout << "UTC: "
-                          << TimeUtils::toISO8601(
-                                 time
-                             )
-                          << "\n";
-
-                printEclipse(state);
-
-                std::cout << "\n";
-            }
-
-            firstSample = false;
-            previousType = state.type;
-        }
-
-        std::cout << "[ILLUMINATION SUMMARY]\n";
-
-        std::cout << "Sunlit Samples: "
-                  << sunlitSamples
+        std::cout << "Observer: "
+                  << observer.getName()
                   << "\n";
 
-        std::cout << "Penumbra Samples: "
-                  << penumbraSamples
+        std::cout << "Start UTC: "
+                  << TimeUtils::toISO8601(start)
                   << "\n";
 
-        std::cout << "Umbra Samples: "
-                  << umbraSamples
+        std::cout << "End UTC: "
+                  << TimeUtils::toISO8601(end)
                   << "\n";
 
-        std::cout << "Antumbra Samples: "
-                  << antumbraSamples
-                  << "\n\n";
+        std::cout << "Minimum Satellite Elevation: "
+                  << opticalConfig.minElevation
+                  << " deg\n";
+
+        std::cout << "Maximum Solar Elevation: "
+                  << opticalConfig.maxSolarElevation
+                  << " deg\n";
+
+        std::cout << "Minimum Illumination: "
+                  << opticalConfig.minIllumination
+                     * 100.0
+                  << " %\n";
+
+        std::cout << "Optical Search Step: "
+                  << opticalConfig.stepSeconds
+                  << " sec\n";
+
+        std::cout << "Time Tolerance: "
+                  << opticalConfig.timeTolerance
+                  << " sec\n\n";
 
         // --------------------------------
-        // 3. 위성 통과 탐색
+        // 6. 위성 통과 탐색
         // --------------------------------
 
-        PassSearchConfig config;
-
-        config.minElevation = 10.0;
-        config.stepSeconds = 30.0;
-        config.timeTolerance = 0.1;
-
-        PassPredictor predictor(config);
-
-        const auto end =
-            TimeUtils::addMinutes(
-                epoch,
-                1440.0
-            );
-
-        const auto benchmarkStart =
+        const auto passStartTime =
             std::chrono::steady_clock::now();
 
         const auto passes =
@@ -265,26 +393,37 @@ int main()
                 observer,
                 iss.noradId,
                 iss.name,
-                epoch,
+                start,
                 end
             );
 
-        std::cout
-            << "====================================\n";
+        const auto passEndTime =
+            std::chrono::steady_clock::now();
 
-        std::cout
-            << "         ISS OPTICAL ANALYSIS       \n";
-
-        std::cout
-            << "====================================\n\n";
-
-        std::size_t darkPeakPasses = 0;
-        std::size_t illuminatedPeakPasses = 0;
-        std::size_t opticalCandidates = 0;
+        const std::chrono::duration<
+            double, std::milli
+        > passElapsed =
+            passEndTime - passStartTime;
 
         // --------------------------------
-        // 4. 통과 최대 고도각 시점 분석
+        // 7. 광학 관측 분석
         // --------------------------------
+
+        std::size_t opticalPasses = 0;
+
+        std::size_t totalWindows = 0;
+
+        std::size_t validWindows = 0;
+
+        std::size_t failedWindows = 0;
+
+        double totalPassDuration = 0.0;
+
+        double totalOpticalDuration = 0.0;
+
+        double opticalAnalysisMilliseconds = 0.0;
+
+        double highestOpticalElevation = -90.0;
 
         for (std::size_t i = 0;
              i < passes.size();
@@ -292,129 +431,166 @@ int main()
         {
             const auto& pass = passes[i];
 
-            const auto peakTime =
-                pass.maxElevation.timestamp;
+            totalPassDuration +=
+                pass.getDurationSeconds();
 
-            // 위성 위치 계산
-            const auto satelliteState =
-                propagator.propagate(peakTime);
+            std::cout
+                << "====================================\n";
 
-            // 태양 위치 계산
-            const auto solarPosition =
-                SolarPositionCalculator
-                    ::calculate(peakTime);
+            std::cout
+                << "GEOMETRIC PASS #" << i + 1 << "\n";
 
-            // 관측자 주변 조명 상태
-            const auto solarObservation =
-                SolarPositionCalculator
-                    ::observe(
-                        solarPosition,
-                        observer.getLocation()
-                    );
+            std::cout
+                << "====================================\n";
 
-            // 위성 자체의 조명 상태
-            const auto eclipseState =
-                EclipseCalculator::calculate(
-                    satelliteState,
-                    solarPosition
-                );
-
-            // 관측 조건 판정
-            const bool aboveThreshold =
-                pass.maxElevation
-                    .observation.elevation
-                >= config.minElevation;
-
-            const bool darkEnough =
-                solarObservation
-                    .isDarkEnough(-6.0);
-
-            const bool illuminated =
-                eclipseState.isIlluminated();
-
-            // 기초 광학 관측 후보
-            const bool opticalCandidate =
-                aboveThreshold &&
-                darkEnough &&
-                illuminated;
-
-            if (darkEnough)
-            {
-                ++darkPeakPasses;
-            }
-
-            if (illuminated)
-            {
-                ++illuminatedPeakPasses;
-            }
-
-            if (opticalCandidate)
-            {
-                ++opticalCandidates;
-            }
-
-            std::cout << "[PASS #"
-                      << i + 1
-                      << "]\n";
-
-            std::cout << "Peak UTC: "
+            std::cout << "AOS: "
                       << TimeUtils::toISO8601(
-                             peakTime
+                             pass.aos.timestamp
                          )
                       << "\n";
 
-            std::cout << "Satellite Elevation: "
+            std::cout << "LOS: "
+                      << TimeUtils::toISO8601(
+                             pass.los.timestamp
+                         )
+                      << "\n";
+
+            std::cout << "Maximum Elevation: "
                       << pass.maxElevation
                              .observation.elevation
                       << " deg\n";
 
-            std::cout << "Satellite Range: "
-                      << pass.maxElevation
-                             .observation.range
-                      << " km\n";
+            std::cout << "Pass Duration: "
+                      << pass.getDurationSeconds()
+                      << " sec\n\n";
 
-            std::cout << "Solar Elevation: "
-                      << solarObservation.elevation
-                      << " deg\n";
+            // 광학 분석 시간 측정
+            const auto opticalStartTime =
+                std::chrono::steady_clock::now();
 
-            std::cout << "Twilight: "
-                      << SolarPositionCalculator
-                            ::twilightToString(
-                                solarObservation.twilight
-                            )
+            const auto windows =
+                analyzer.analyzePass(
+                    propagator,
+                    observer,
+                    pass
+                );
+
+            const auto opticalEndTime =
+                std::chrono::steady_clock::now();
+
+            const std::chrono::duration<
+                double, std::milli
+            > opticalElapsed =
+                opticalEndTime - opticalStartTime;
+
+            opticalAnalysisMilliseconds +=
+                opticalElapsed.count();
+
+            if (windows.empty())
+            {
+                std::cout
+                    << "No Optical Observation Window\n\n";
+
+                continue;
+            }
+
+            ++opticalPasses;
+
+            totalWindows += windows.size();
+
+            // --------------------------------
+            // 8. 광학 관측 후보 구간 출력
+            // --------------------------------
+
+            double passOpticalDuration = 0.0;
+
+            for (std::size_t j = 0;
+                 j < windows.size();
+                 ++j)
+            {
+                const auto& window = windows[j];
+
+                printWindow(
+                    window,
+                    j + 1
+                );
+
+                bool success =
+                    validateWindow(
+                        window,
+                        pass,
+                        opticalConfig
+                    );
+
+                // 이전 관측 구간과 중복 검사
+                if (j > 0 &&
+                    windows[j - 1].end.timestamp >
+                        window.start.timestamp)
+                {
+                    success = false;
+                }
+
+                if (success)
+                {
+                    ++validWindows;
+                }
+                else
+                {
+                    ++failedWindows;
+                }
+
+                std::cout << "Validation: "
+                          << (success
+                              ? "PASS"
+                              : "FAIL")
+                          << "\n\n";
+
+                passOpticalDuration +=
+                    window.getDurationSeconds();
+
+                const double elevation =
+                    window.bestObservation
+                          .satelliteObservation
+                          .elevation;
+
+                if (elevation >
+                    highestOpticalElevation)
+                {
+                    highestOpticalElevation =
+                        elevation;
+                }
+            }
+
+            totalOpticalDuration +=
+                passOpticalDuration;
+
+            std::cout << "[PASS OPTICAL SUMMARY]\n";
+
+            std::cout << "Optical Windows: "
+                      << windows.size()
                       << "\n";
 
-            printEclipse(eclipseState);
+            std::cout << "Total Optical Duration: "
+                      << passOpticalDuration
+                      << " sec\n";
 
-            std::cout << std::boolalpha;
+            if (pass.getDurationSeconds() > 0.0)
+            {
+                const double ratio =
+                    passOpticalDuration
+                    / pass.getDurationSeconds()
+                    * 100.0;
 
-            std::cout << "Above Threshold: "
-                      << aboveThreshold
-                      << "\n";
+                std::cout << "Optical Coverage: "
+                          << ratio
+                          << " %\n";
+            }
 
-            std::cout << "Dark Enough: "
-                      << darkEnough
-                      << "\n";
-
-            std::cout << "Satellite Illuminated: "
-                      << illuminated
-                      << "\n";
-
-            std::cout << "Optical Candidate: "
-                      << opticalCandidate
-                      << "\n\n";
+            std::cout << "\n";
         }
 
-        const auto benchmarkEnd =
-            std::chrono::steady_clock::now();
-
-        const std::chrono::duration<
-            double, std::milli
-        > elapsed =
-            benchmarkEnd - benchmarkStart;
-
         // --------------------------------
-        // 5. 최종 결과
+        // 9. 최종 통계
         // --------------------------------
 
         std::cout
@@ -426,27 +602,82 @@ int main()
         std::cout
             << "====================================\n";
 
-        std::cout << "Total Passes: "
+        std::cout << "Total Geometric Passes: "
                   << passes.size()
                   << "\n";
 
-        std::cout << "Passes With Dark Peak: "
-                  << darkPeakPasses
+        std::cout << "Passes With Optical Windows: "
+                  << opticalPasses
                   << "\n";
 
-        std::cout << "Passes With Illuminated Peak: "
-                  << illuminatedPeakPasses
+        std::cout << "Total Optical Windows: "
+                  << totalWindows
                   << "\n";
 
-        std::cout << "Optical Candidates At Peak: "
-                  << opticalCandidates
-                  << "\n";
+        std::cout << "Total Geometric Duration: "
+                  << totalPassDuration / 60.0
+                  << " min\n";
 
-        std::cout << "Pass Analysis Time: "
-                  << elapsed.count()
+        std::cout << "Total Optical Duration: "
+                  << totalOpticalDuration / 60.0
+                  << " min\n";
+
+        if (totalPassDuration > 0.0)
+        {
+            const double coverage =
+                totalOpticalDuration
+                / totalPassDuration
+                * 100.0;
+
+            std::cout << "Overall Optical Coverage: "
+                      << coverage
+                      << " %\n";
+        }
+
+        if (totalWindows > 0)
+        {
+            std::cout << "Highest Optical Elevation: "
+                      << highestOpticalElevation
+                      << " deg\n";
+        }
+
+        std::cout << "Pass Prediction Time: "
+                  << passElapsed.count()
                   << " ms\n";
 
-        return 0;
+        std::cout << "Optical Analysis Time: "
+                  << opticalAnalysisMilliseconds
+                  << " ms\n";
+
+        std::cout << "Validated Windows: "
+                  << validWindows
+                  << "\n";
+
+        std::cout << "Failed Validations: "
+                  << failedWindows
+                  << "\n";
+
+        // 전체 지속 시간 검증
+        const bool durationValid =
+            totalOpticalDuration <=
+                totalPassDuration + 1e-6;
+
+        std::cout << "Duration Validation: "
+                  << (durationValid
+                      ? "PASS"
+                      : "FAIL")
+                  << "\n";
+
+        if (totalWindows == 0)
+        {
+            std::cout
+                << "Window Validation: NOT EXERCISED\n";
+        }
+
+        return failedWindows == 0 &&
+               durationValid
+                   ? 0
+                   : 1;
     }
     catch (const std::exception& error)
     {

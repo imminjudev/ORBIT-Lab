@@ -18,6 +18,7 @@ add_executable(orbit_engine
     src/core/Vector3.cpp
     src/satellite/Satellite.cpp
     src/satellite/SatelliteState.cpp
+    src/satellite/TLEParser.cpp
 )
 
 # 헤더 파일 검색 경로

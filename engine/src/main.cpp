@@ -1,22 +1,15 @@
 
 #include <iostream>
 #include <iomanip>
-#include <chrono>
+#include <exception>
 
+#include "satellite/TLE.hpp"
+#include "satellite/TLEParser.hpp"
 #include "satellite/Satellite.hpp"
-#include "satellite/SatelliteState.hpp"
 
-using orbit::Vector3;
+using orbit::TLE;
+using orbit::TLEParser;
 using orbit::Satellite;
-using orbit::SatelliteState;
-
-void printVector(const Vector3& vector)
-{
-    std::cout << "("
-              << vector.getX() << ", "
-              << vector.getY() << ", "
-              << vector.getZ() << ")";
-}
 
 int main()
 {
@@ -25,49 +18,81 @@ int main()
     std::cout << "  Satellite Orbit Simulation Engine \n";
     std::cout << "====================================\n\n";
 
-    std::cout << std::fixed << std::setprecision(3);
+    try
+    {
+        const auto records = TLEParser::loadFromFile(
+            "data/samples/noaa14.tle"
+        );
 
-    // 위성 객체 생성
-    Satellite satellite(25544, "ISS (ZARYA)");
+        std::cout << "[INFO] Loaded satellites: "
+                  << records.size() << "\n\n";
 
-    // 위성 상태 생성
-    SatelliteState state;
+        std::cout << std::fixed
+                  << std::setprecision(8);
 
-    state.noradId = satellite.getNoradId();
+        for (const TLE& tle : records)
+        {
+            Satellite satellite(
+                tle.noradId,
+                tle.name
+            );
 
-    // 임의의 테스트 위치 및 속도
-    state.position = Vector3(6800.0, 0.0, 0.0);
-    state.velocity = Vector3(0.0, 7.66, 0.0);
+            std::cout << "[SATELLITE]\n";
 
-    state.timestamp =
-        std::chrono::system_clock::now();
+            std::cout << "Name: "
+                      << satellite.getName() << "\n";
 
-    // 위성 정보 출력
-    std::cout << "[TEST] Satellite\n\n";
+            std::cout << "NORAD ID: "
+                      << satellite.getNoradId() << "\n";
 
-    std::cout << "NORAD ID: "
-              << satellite.getNoradId() << "\n";
+            std::cout << "\n[ORBITAL ELEMENTS]\n";
 
-    std::cout << "Name: "
-              << satellite.getName() << "\n";
+            std::cout << "Epoch Year: "
+                      << tle.epochYear << "\n";
 
-    std::cout << "\n[STATE]\n";
+            std::cout << "Epoch Day: "
+                      << tle.epochDay << "\n";
 
-    std::cout << "Position: ";
-    printVector(state.position);
-    std::cout << " km\n";
+            std::cout << "Inclination: "
+                      << tle.inclination << " deg\n";
 
-    std::cout << "Velocity: ";
-    printVector(state.velocity);
-    std::cout << " km/s\n";
+            std::cout << "RAAN: "
+                      << tle.raan << " deg\n";
 
-    std::cout << "Speed: "
-              << state.getSpeed()
-              << " km/s\n";
+            std::cout << "Eccentricity: "
+                      << tle.eccentricity << "\n";
 
-    std::cout << "Geocentric Distance: "
-              << state.getGeocentricDistance()
-              << " km\n";
+            std::cout << "Argument of Perigee: "
+                      << tle.argumentOfPerigee
+                      << " deg\n";
+
+            std::cout << "Mean Anomaly: "
+                      << tle.meanAnomaly << " deg\n";
+
+            std::cout << "Mean Motion: "
+                      << tle.meanMotion
+                      << " rev/day\n";
+
+            std::cout << "Revolution Number: "
+                      << tle.revolutionNumber << "\n";
+
+            if (tle.meanMotion > 0.0)
+            {
+                std::cout << "Mean Orbital Period: "
+                          << 1440.0 / tle.meanMotion
+                          << " min\n";
+            }
+
+            std::cout << "\n";
+        }
+    }
+    catch (const std::exception& error)
+    {
+        std::cerr << "[ERROR] "
+                  << error.what() << "\n";
+
+        return 1;
+    }
 
     return 0;
 }

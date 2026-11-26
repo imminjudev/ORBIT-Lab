@@ -2,9 +2,9 @@
 #include <iostream>
 #include <iomanip>
 #include <exception>
-#include <numbers>
 
 #include "core/TimeUtils.hpp"
+#include "core/Constants.hpp"
 #include "satellite/OMMParser.hpp"
 #include "propagation/SGP4Propagator.hpp"
 #include "coordinates/CoordinateTransform.hpp"
@@ -17,6 +17,23 @@ void printVector(const Vector3& vector)
               << vector.getX() << ", "
               << vector.getY() << ", "
               << vector.getZ() << ")";
+}
+
+void printGeodetic(
+    const GeodeticCoordinate& coordinate
+)
+{
+    std::cout << "Latitude: "
+              << coordinate.latitude
+              << " deg\n";
+
+    std::cout << "Longitude: "
+              << coordinate.longitude
+              << " deg\n";
+
+    std::cout << "Altitude: "
+              << coordinate.altitude
+              << " km\n";
 }
 
 int main()
@@ -39,10 +56,11 @@ int main()
         const auto& iss = records.at(0);
 
         SGP4Propagator propagator;
+
         propagator.initialize(iss);
 
-        // 재현 가능한 테스트를 위해 Epoch 사용
-        const auto time = propagator.getEpoch();
+        const auto time =
+            propagator.getEpoch();
 
         const auto teme =
             propagator.propagate(time);
@@ -50,79 +68,109 @@ int main()
         const auto ecef =
             CoordinateTransform::temeToECEF(teme);
 
-        const double gmst =
-            CoordinateTransform::calculateGMST(time);
+        const auto geodetic =
+            CoordinateTransform::ecefToGeodetic(
+                ecef.position
+            );
 
         std::cout << "[SATELLITE]\n";
-        std::cout << "Name: " << iss.name << "\n";
+
+        std::cout << "Name: "
+                  << iss.name << "\n";
+
         std::cout << "NORAD ID: "
                   << iss.noradId << "\n";
 
         std::cout << "UTC: "
                   << TimeUtils::toISO8601(time)
-                  << "\n";
-
-        std::cout << "GMST: "
-                  << gmst
-                  << " rad\n";
-
-        std::cout << "GMST: "
-                  << gmst * 180.0
-                     / std::numbers::pi_v<double>
-                  << " deg\n\n";
-
-        std::cout << "[TEME]\n";
-
-        std::cout << "Position: ";
-        printVector(teme.position);
-        std::cout << " km\n";
-
-        std::cout << "Velocity: ";
-        printVector(teme.velocity);
-        std::cout << " km/s\n\n";
+                  << "\n\n";
 
         std::cout << "[ECEF APPROXIMATION]\n";
 
         std::cout << "Position: ";
         printVector(ecef.position);
-        std::cout << " km\n";
+        std::cout << " km\n\n";
 
-        std::cout << "Velocity: ";
-        printVector(ecef.velocity);
-        std::cout << " km/s\n\n";
+        std::cout << "[GEODETIC COORDINATES]\n";
 
-        std::cout << "[VALIDATION]\n";
+        printGeodetic(geodetic);
 
-        const double temeDistance =
-            teme.position.magnitude();
-
-        const double ecefDistance =
-            ecef.position.magnitude();
-
-        std::cout << "TEME Distance: "
-                  << temeDistance << " km\n";
-
-        std::cout << "ECEF Distance: "
-                  << ecefDistance << " km\n";
-
-        std::cout << "Distance Difference: "
-                  << std::abs(
-                         temeDistance - ecefDistance
-                     )
-                  << " km\n";
-
-        // 회전 행렬 역변환 검증
+        // Round trip validation
         const auto restored =
-            CoordinateTransform::rotateZ(
-                ecef.position,
-                -gmst
+            CoordinateTransform::geodeticToECEF(
+                geodetic
             );
+
+        std::cout << "\n[ROUND TRIP TEST]\n";
+
+        std::cout << "Restored ECEF: ";
+        printVector(restored);
+        std::cout << " km\n";
 
         std::cout << "Round Trip Error: "
                   << restored.distanceTo(
-                         teme.position
+                         ecef.position
                      )
                   << " km\n";
+
+        // Equator validation
+        std::cout << "\n[EQUATOR TEST]\n";
+
+        const Vector3 equator(
+            constants::WGS84_A,
+            0.0,
+            0.0
+        );
+
+        printGeodetic(
+            CoordinateTransform::ecefToGeodetic(
+                equator
+            )
+        );
+
+        // North pole validation
+        std::cout << "\n[NORTH POLE TEST]\n";
+
+        const Vector3 northPole(
+            0.0,
+            0.0,
+            constants::WGS84_B
+        );
+
+        printGeodetic(
+            CoordinateTransform::ecefToGeodetic(
+                northPole
+            )
+        );
+
+        // Observer coordinate example
+        std::cout << "\n[OBSERVER TEST]\n";
+
+        const GeodeticCoordinate observer{
+            36.8151,
+            127.1139,
+            0.05
+        };
+
+        printGeodetic(observer);
+
+        const auto observerECEF =
+            CoordinateTransform::geodeticToECEF(
+                observer
+            );
+
+        std::cout << "Observer ECEF: ";
+        printVector(observerECEF);
+        std::cout << " km\n";
+
+        const auto restoredObserver =
+            CoordinateTransform::ecefToGeodetic(
+                observerECEF
+            );
+
+        std::cout << "\n[RESTORED OBSERVER]\n";
+
+        printGeodetic(restoredObserver);
     }
     catch (const std::exception& error)
     {

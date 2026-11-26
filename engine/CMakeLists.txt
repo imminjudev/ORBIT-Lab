@@ -39,6 +39,7 @@ add_library(orbit_core STATIC
     src/observation/PassPredictor.cpp
 
     src/astronomy/SolarPositionCalculator.cpp
+    src/astronomy/EclipseCalculator.cpp
 )
 
 target_include_directories(orbit_core PUBLIC
@@ -67,6 +68,15 @@ target_link_libraries(sgp4_test PRIVATE
     orbit_core
 )
 
+# Eclipse Verification Test
+add_executable(eclipse_test
+    tests/EclipseTest.cpp
+)
+
+target_link_libraries(eclipse_test PRIVATE
+    orbit_core
+)
+
 # Compiler Options
 if(MSVC)
 
@@ -74,6 +84,7 @@ if(MSVC)
         orbit_core
         orbit_engine
         sgp4_test
+        eclipse_test
     )
         target_compile_options(${target} PRIVATE
             /W4
@@ -91,6 +102,7 @@ else()
         orbit_core
         orbit_engine
         sgp4_test
+        eclipse_test
     )
         target_compile_options(${target} PRIVATE
             -Wall
@@ -109,8 +121,14 @@ add_test(
     COMMAND sgp4_test
 )
 
+add_test(
+    NAME Eclipse_Verification
+    COMMAND eclipse_test
+)
+
 set_tests_properties(
     SGP4_Verification
+    Eclipse_Verification
     PROPERTIES
     WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/.."
 )

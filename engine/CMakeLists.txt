@@ -25,6 +25,7 @@ target_include_directories(sgp4 PUBLIC
 add_executable(orbit_engine
     src/main.cpp
     src/core/Vector3.cpp
+    src/core/TimeUtils.cpp
     src/satellite/Satellite.cpp
     src/satellite/SatelliteState.cpp
     src/satellite/TLEParser.cpp

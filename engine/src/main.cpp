@@ -3,6 +3,8 @@
 #include <iomanip>
 #include <exception>
 #include <chrono>
+#include <cmath>
+#include <string>
 
 #include "core/TimeUtils.hpp"
 #include "satellite/OMMParser.hpp"
@@ -12,6 +14,7 @@
 
 using namespace orbit;
 
+// 특정 시점의 관측 정보 출력
 void printEvent(
     const std::string& label,
     const PassEvent& event
@@ -47,6 +50,7 @@ void printEvent(
               << " km\n\n";
 }
 
+// 위성 통과 결과 출력
 void printPass(
     const PassPrediction& pass,
     std::size_t index
@@ -65,18 +69,36 @@ void printPass(
     std::cout << "Observer: "
               << pass.observerName << "\n\n";
 
-    printEvent("AOS APPROXIMATION", pass.aos);
+    // 관측 시작 시점
+    printEvent(
+        pass.clippedAtStart
+            ? "START CLIPPED"
+            : "AOS REFINED",
+        pass.aos
+    );
 
+    // 최대 고도각 시점
     printEvent(
         "MAX ELEVATION SAMPLE",
         pass.maxElevation
     );
 
-    printEvent("LOS APPROXIMATION", pass.los);
+    // 관측 종료 시점
+    printEvent(
+        pass.clippedAtEnd
+            ? "END CLIPPED"
+            : "LOS REFINED",
+        pass.los
+    );
 
+    // 통과 지속 시간
     std::cout << "Duration: "
               << pass.getDurationMinutes()
               << " min\n";
+
+    std::cout << "Duration: "
+              << pass.getDurationSeconds()
+              << " sec\n";
 
     std::cout << std::boolalpha;
 
@@ -84,7 +106,31 @@ void printPass(
               << pass.clippedAtStart << "\n";
 
     std::cout << "Clipped At End: "
-              << pass.clippedAtEnd << "\n\n";
+              << pass.clippedAtEnd << "\n";
+
+    // AOS 기준 고도각 오차
+    if (!pass.clippedAtStart)
+    {
+        std::cout << "AOS Elevation Error: "
+                  << std::abs(
+                         pass.aos.observation.elevation
+                         - pass.minElevation
+                     )
+                  << " deg\n";
+    }
+
+    // LOS 기준 고도각 오차
+    if (!pass.clippedAtEnd)
+    {
+        std::cout << "LOS Elevation Error: "
+                  << std::abs(
+                         pass.los.observation.elevation
+                         - pass.minElevation
+                     )
+                  << " deg\n";
+    }
+
+    std::cout << "\n";
 }
 
 int main()
@@ -107,10 +153,11 @@ int main()
 
         const auto& iss = records.at(0);
 
+        // SGP4 초기화
         SGP4Propagator propagator;
         propagator.initialize(iss);
 
-        // 관측자 설정
+        // 지상 관측자 설정
         Observer observer(
             "Cheonan",
             GeodeticCoordinate{
@@ -120,7 +167,7 @@ int main()
             }
         );
 
-        // 탐색 설정
+        // 통과 탐색 설정
         PassSearchConfig config;
 
         config.minElevation = 10.0;
@@ -129,16 +176,18 @@ int main()
 
         PassPredictor predictor(config);
 
-        // 탐색 기간: Epoch부터 24시간
+        // 탐색 시작 시각
         const auto start =
             propagator.getEpoch();
 
+        // 탐색 종료 시각 (24시간 후)
         const auto end =
             TimeUtils::addMinutes(
                 start,
                 1440.0
             );
 
+        // 탐색 설정 출력
         std::cout << "[SEARCH CONFIGURATION]\n";
 
         std::cout << "Satellite: "
@@ -161,6 +210,10 @@ int main()
 
         std::cout << "Search Step: "
                   << config.stepSeconds
+                  << " sec\n";
+
+        std::cout << "Time Tolerance: "
+                  << config.timeTolerance
                   << " sec\n\n";
 
         // 성능 측정 시작
@@ -198,7 +251,7 @@ int main()
             );
         }
 
-        // 전체 통과 시간
+        // 전체 관측 지속 시간
         double totalDuration = 0.0;
 
         for (const auto& pass : passes)

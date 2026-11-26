@@ -5,9 +5,54 @@
 
 #include "core/TimeUtils.hpp"
 #include "satellite/OMMParser.hpp"
+#include "propagation/SGP4Propagator.hpp"
 
+using orbit::Vector3;
 using orbit::TimeUtils;
 using orbit::OMMParser;
+using orbit::SatelliteState;
+using orbit::SGP4Propagator;
+
+void printVector(const Vector3& vector)
+{
+    std::cout << "("
+              << vector.getX() << ", "
+              << vector.getY() << ", "
+              << vector.getZ() << ")";
+}
+
+void printState(const SatelliteState& state)
+{
+    std::cout << "UTC: "
+              << TimeUtils::toISO8601(
+                     state.timestamp
+                 )
+              << "\n";
+
+    std::cout << "Position (TEME): ";
+    printVector(state.position);
+    std::cout << " km\n";
+
+    std::cout << "Velocity (TEME): ";
+    printVector(state.velocity);
+    std::cout << " km/s\n";
+
+    std::cout << "Speed: "
+              << state.getSpeed()
+              << " km/s\n";
+
+    std::cout << "Geocentric Distance: "
+              << state.getGeocentricDistance()
+              << " km\n";
+
+    // 평균 지구 반지름을 이용한 근사 고도
+    constexpr double EARTH_RADIUS = 6371.0;
+
+    std::cout << "Approximate Altitude: "
+              << state.getGeocentricDistance()
+                 - EARTH_RADIUS
+              << " km\n\n";
+}
 
 int main()
 {
@@ -19,51 +64,9 @@ int main()
     try
     {
         std::cout << std::fixed
-                  << std::setprecision(8);
+                  << std::setprecision(6);
 
-        // 현재 UTC 시각
-        const auto now = TimeUtils::now();
-
-        std::cout << "[TEST] TimeUtils\n\n";
-
-        std::cout << "Current UTC: "
-                  << TimeUtils::toISO8601(now)
-                  << "\n";
-
-        std::cout << "Current Julian Date: "
-                  << TimeUtils::toJulianDate(now)
-                  << "\n\n";
-
-        // J2000 기준 시각 검증
-        const auto j2000 =
-            TimeUtils::parseISO8601(
-                "2000-01-01T12:00:00"
-            );
-
-        std::cout << "[J2000 TEST]\n";
-
-        std::cout << "UTC: "
-                  << TimeUtils::toISO8601(j2000)
-                  << "\n";
-
-        std::cout << "Julian Date: "
-                  << TimeUtils::toJulianDate(j2000)
-                  << "\n\n";
-
-        // TLE Epoch 검증
-        const auto tleEpoch =
-            TimeUtils::fromTLEEpoch(
-                1997,
-                320.90946019
-            );
-
-        std::cout << "[TLE EPOCH TEST]\n";
-
-        std::cout << "UTC: "
-                  << TimeUtils::toISO8601(tleEpoch)
-                  << "\n\n";
-
-        // 실제 ISS 데이터 읽기
+        // OMM 데이터 읽기
         const auto records =
             OMMParser::loadFromFile(
                 "data/samples/iss.csv"
@@ -71,42 +74,56 @@ int main()
 
         const auto& iss = records.at(0);
 
-        // OMM Epoch 변환
-        const auto epoch =
-            TimeUtils::parseISO8601(iss.epoch);
+        // SGP4 초기화
+        SGP4Propagator propagator;
 
-        // 기준 시각으로부터 60분 후
-        const auto target =
-            TimeUtils::addMinutes(epoch, 60.0);
+        propagator.initialize(iss);
 
-        std::cout << "[ISS EPOCH TEST]\n";
+        std::cout << "[SATELLITE]\n";
 
-        std::cout << "Satellite: "
+        std::cout << "Name: "
                   << iss.name << "\n";
 
+        std::cout << "NORAD ID: "
+                  << iss.noradId << "\n";
+
         std::cout << "Epoch: "
-                  << TimeUtils::toISO8601(epoch)
-                  << "\n";
-
-        std::cout << "Epoch Julian Date: "
-                  << TimeUtils::toJulianDate(epoch)
-                  << "\n";
-
-        std::cout << "Target: "
-                  << TimeUtils::toISO8601(target)
-                  << "\n";
-
-        std::cout << "Minutes Since Epoch: "
-                  << TimeUtils::minutesBetween(
-                         epoch, target
+                  << TimeUtils::toISO8601(
+                         propagator.getEpoch()
                      )
-                  << " min\n";
+                  << "\n";
 
-        std::cout << "Data Age: "
-                  << TimeUtils::minutesBetween(
-                         epoch, now
-                     )
-                  << " min\n";
+        std::cout << "SGP4 Initialized: "
+                  << std::boolalpha
+                  << propagator.isInitialized()
+                  << "\n\n";
+
+        // Epoch부터 90분까지 30분 간격 계산
+        for (int minute = 0;
+             minute <= 90;
+             minute += 30)
+        {
+            std::cout << "[PROPAGATION +"
+                      << minute
+                      << " MIN]\n";
+
+            const auto state =
+                propagator.propagateMinutes(
+                    static_cast<double>(minute)
+                );
+
+            printState(state);
+        }
+
+        // 현재 시각 기준 궤도 예측
+        std::cout << "[CURRENT STATE]\n";
+
+        const auto now = TimeUtils::now();
+
+        const auto currentState =
+            propagator.propagate(now);
+
+        printState(currentState);
     }
     catch (const std::exception& error)
     {

@@ -30,6 +30,7 @@ add_executable(orbit_engine
     src/satellite/SatelliteState.cpp
     src/satellite/TLEParser.cpp
     src/satellite/OMMParser.cpp
+    src/propagation/SGP4Propagator.cpp
 )
 
 # 헤더 파일 검색 경로

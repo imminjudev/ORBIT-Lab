@@ -31,6 +31,7 @@ add_library(orbit_core STATIC
     src/satellite/OMMParser.cpp
     src/propagation/SGP4Propagator.cpp
     src/coordinates/CoordinateTransform.cpp
+    src/observation/Observer.cpp
 )
 
 target_include_directories(orbit_core PUBLIC

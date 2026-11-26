@@ -265,4 +265,122 @@ namespace orbit
 
         return Vector3(x, y, z);
     }
+
+
+    Vector3 CoordinateTransform::ecefToENU(
+        const Vector3& satellitePosition,
+        const GeodeticCoordinate& observer
+    )
+    {
+        // 관측자의 ECEF 위치
+        const Vector3 observerPosition =
+            geodeticToECEF(observer);
+
+        // 위성의 상대 위치 벡터
+        const Vector3 delta =
+            satellitePosition - observerPosition;
+
+        // 위도 및 경도를 라디안으로 변환
+        const double lat =
+            observer.latitude * constants::DEG_TO_RAD;
+
+        const double lon =
+            observer.longitude * constants::DEG_TO_RAD;
+
+        const double sinLat = std::sin(lat);
+        const double cosLat = std::cos(lat);
+
+        const double sinLon = std::sin(lon);
+        const double cosLon = std::cos(lon);
+
+        const double dx = delta.getX();
+        const double dy = delta.getY();
+        const double dz = delta.getZ();
+
+        // East
+        const double east =
+            -sinLon * dx
+            + cosLon * dy;
+
+        // North
+        const double north =
+            -sinLat * cosLon * dx
+            -sinLat * sinLon * dy
+            + cosLat * dz;
+
+        // Up
+        const double up =
+            cosLat * cosLon * dx
+            + cosLat * sinLon * dy
+            + sinLat * dz;
+
+        return Vector3(east, north, up);
+    }
+
+    TopocentricCoordinate
+    CoordinateTransform::enuToTopocentric(
+        const Vector3& enu
+    )
+    {
+        const double east = enu.getX();
+        const double north = enu.getY();
+        const double up = enu.getZ();
+
+        const double range = enu.magnitude();
+
+        if (!std::isfinite(range) || range <= 0.0)
+        {
+            throw std::invalid_argument(
+                "Invalid observation range"
+            );
+        }
+
+        // 수평 방향 거리
+        const double horizontal =
+            std::hypot(east, north);
+
+        // 천정과 천저에서는 방위각이 정의되지 않음
+        const bool azimuthDefined =
+            horizontal > range * 1e-12;
+
+        double azimuth = 0.0;
+
+        if (azimuthDefined)
+        {
+            azimuth = std::atan2(east, north)
+                * constants::RAD_TO_DEG;
+
+            // 0 ~ 360도 범위로 변환
+            if (azimuth < 0.0)
+            {
+                azimuth += 360.0;
+            }
+        }
+
+        const double elevation =
+            std::atan2(up, horizontal)
+            * constants::RAD_TO_DEG;
+
+        return TopocentricCoordinate{
+            azimuth,
+            elevation,
+            range,
+            azimuthDefined
+        };
+    }
+
+    TopocentricCoordinate
+    CoordinateTransform::ecefToTopocentric(
+        const Vector3& satellitePosition,
+        const GeodeticCoordinate& observer
+    )
+    {
+        const auto enu = ecefToENU(
+            satellitePosition,
+            observer
+        );
+
+        return enuToTopocentric(enu);
+    }
+
 }

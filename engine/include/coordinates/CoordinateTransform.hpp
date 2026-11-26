@@ -5,6 +5,7 @@
 #include "core/TimeUtils.hpp"
 #include "satellite/SatelliteState.hpp"
 #include "coordinates/GeodeticCoordinate.hpp"
+#include "coordinates/TopocentricCoordinate.hpp"
 
 namespace orbit
 {
@@ -44,6 +45,23 @@ namespace orbit
         // Geodetic -> ECEF
         static Vector3 geodeticToECEF(
             const GeodeticCoordinate& coordinate
+        );
+
+        // ECEF -> ENU
+        static Vector3 ecefToENU(
+            const Vector3& satellitePosition,
+            const GeodeticCoordinate& observer
+        );
+
+        // ENU -> 관측 방향
+        static TopocentricCoordinate enuToTopocentric(
+            const Vector3& enu
+        );
+
+        // ECEF -> 관측 방향
+        static TopocentricCoordinate ecefToTopocentric(
+            const Vector3& satellitePosition,
+            const GeodeticCoordinate& observer
         );
     };
 }

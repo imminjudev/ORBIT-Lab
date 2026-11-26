@@ -3,12 +3,12 @@
 #include <iomanip>
 #include <exception>
 
-#include "satellite/TLE.hpp"
-#include "satellite/TLEParser.hpp"
+#include "satellite/OMM.hpp"
+#include "satellite/OMMParser.hpp"
 #include "satellite/Satellite.hpp"
 
-using orbit::TLE;
-using orbit::TLEParser;
+using orbit::OMM;
+using orbit::OMMParser;
 using orbit::Satellite;
 
 int main()
@@ -20,9 +20,10 @@ int main()
 
     try
     {
-        const auto records = TLEParser::loadFromFile(
-            "data/samples/noaa14.tle"
-        );
+        const auto records =
+            OMMParser::loadFromFile(
+                "data/samples/iss.csv"
+            );
 
         std::cout << "[INFO] Loaded satellites: "
                   << records.size() << "\n\n";
@@ -30,11 +31,13 @@ int main()
         std::cout << std::fixed
                   << std::setprecision(8);
 
-        for (const TLE& tle : records)
+        for (const OMM& omm : records)
         {
             Satellite satellite(
-                tle.noradId,
-                tle.name
+                omm.noradId,
+                omm.name.empty()
+                    ? "UNKNOWN"
+                    : omm.name
             );
 
             std::cout << "[SATELLITE]\n";
@@ -45,45 +48,58 @@ int main()
             std::cout << "NORAD ID: "
                       << satellite.getNoradId() << "\n";
 
+            std::cout << "Object ID: "
+                      << omm.objectId << "\n";
+
+            std::cout << "Epoch: "
+                      << omm.epoch << "\n";
+
             std::cout << "\n[ORBITAL ELEMENTS]\n";
 
-            std::cout << "Epoch Year: "
-                      << tle.epochYear << "\n";
-
-            std::cout << "Epoch Day: "
-                      << tle.epochDay << "\n";
-
             std::cout << "Inclination: "
-                      << tle.inclination << " deg\n";
+                      << omm.inclination << " deg\n";
 
             std::cout << "RAAN: "
-                      << tle.raan << " deg\n";
+                      << omm.raan << " deg\n";
 
             std::cout << "Eccentricity: "
-                      << tle.eccentricity << "\n";
+                      << omm.eccentricity << "\n";
 
             std::cout << "Argument of Perigee: "
-                      << tle.argumentOfPerigee
+                      << omm.argumentOfPerigee
                       << " deg\n";
 
             std::cout << "Mean Anomaly: "
-                      << tle.meanAnomaly << " deg\n";
+                      << omm.meanAnomaly << " deg\n";
 
             std::cout << "Mean Motion: "
-                      << tle.meanMotion
+                      << omm.meanMotion
                       << " rev/day\n";
 
+            std::cout << "Mean Orbital Period: "
+                      << 1440.0 / omm.meanMotion
+                      << " min\n";
+
+            std::cout << "\n[SGP4 PARAMETERS]\n";
+
+            std::cout << std::scientific;
+
+            std::cout << "BSTAR: "
+                      << omm.bstar << "\n";
+
+            std::cout << "Mean Motion Dot: "
+                      << omm.meanMotionDot << "\n";
+
+            std::cout << "Mean Motion DDot: "
+                      << omm.meanMotionDDot << "\n";
+
+            std::cout << std::fixed;
+
             std::cout << "Revolution Number: "
-                      << tle.revolutionNumber << "\n";
+                      << omm.revolutionNumber << "\n";
 
-            if (tle.meanMotion > 0.0)
-            {
-                std::cout << "Mean Orbital Period: "
-                          << 1440.0 / tle.meanMotion
-                          << " min\n";
-            }
-
-            std::cout << "\n";
+            std::cout << "Ephemeris Type: "
+                      << omm.ephemerisType << "\n\n";
         }
     }
     catch (const std::exception& error)

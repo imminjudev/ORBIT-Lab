@@ -12,7 +12,7 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
-# SGP4 외부 정적 라이브러리
+# External SGP4 Library
 add_library(sgp4 STATIC
     external/sgp4/SGP4.cpp
 )
@@ -21,9 +21,8 @@ target_include_directories(sgp4 PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/external/sgp4
 )
 
-# ORBIT Lab 실행 파일
-add_executable(orbit_engine
-    src/main.cpp
+# ORBIT Core Engine Library
+add_library(orbit_core STATIC
     src/core/Vector3.cpp
     src/core/TimeUtils.cpp
     src/satellite/Satellite.cpp
@@ -33,27 +32,64 @@ add_executable(orbit_engine
     src/propagation/SGP4Propagator.cpp
 )
 
-# 헤더 파일 검색 경로
-target_include_directories(orbit_engine PRIVATE
+target_include_directories(orbit_core PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/include
 )
 
-# SGP4 라이브러리 연결
-target_link_libraries(orbit_engine PRIVATE
+target_link_libraries(orbit_core PUBLIC
     sgp4
 )
 
-# 컴파일러 경고 설정
+# Main Application
+add_executable(orbit_engine
+    src/main.cpp
+)
+
+target_link_libraries(orbit_engine PRIVATE
+    orbit_core
+)
+
+# SGP4 Test Application
+add_executable(sgp4_test
+    tests/SGP4Test.cpp
+)
+
+target_link_libraries(sgp4_test PRIVATE
+    orbit_core
+)
+
+# Compiler Options
 if(MSVC)
-    target_compile_options(orbit_engine PRIVATE
-        /W4 /utf-8
-    )
+    foreach(target orbit_core orbit_engine sgp4_test)
+        target_compile_options(${target} PRIVATE
+            /W4
+            /utf-8
+        )
+    endforeach()
 
     target_compile_definitions(sgp4 PRIVATE
         _CRT_SECURE_NO_WARNINGS
     )
 else()
-    target_compile_options(orbit_engine PRIVATE
-        -Wall -Wextra -Wpedantic
-    )
+    foreach(target orbit_core orbit_engine sgp4_test)
+        target_compile_options(${target} PRIVATE
+            -Wall
+            -Wextra
+            -Wpedantic
+        )
+    endforeach()
 endif()
+
+# CTest
+enable_testing()
+
+add_test(
+    NAME SGP4_Verification
+    COMMAND sgp4_test
+)
+
+set_tests_properties(
+    SGP4_Verification
+    PROPERTIES
+    WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/.."
+)

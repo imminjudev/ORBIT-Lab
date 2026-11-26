@@ -2,16 +2,14 @@
 #include <iostream>
 #include <iomanip>
 #include <exception>
+#include <numbers>
 
 #include "core/TimeUtils.hpp"
 #include "satellite/OMMParser.hpp"
 #include "propagation/SGP4Propagator.hpp"
+#include "coordinates/CoordinateTransform.hpp"
 
-using orbit::Vector3;
-using orbit::TimeUtils;
-using orbit::OMMParser;
-using orbit::SatelliteState;
-using orbit::SGP4Propagator;
+using namespace orbit;
 
 void printVector(const Vector3& vector)
 {
@@ -19,39 +17,6 @@ void printVector(const Vector3& vector)
               << vector.getX() << ", "
               << vector.getY() << ", "
               << vector.getZ() << ")";
-}
-
-void printState(const SatelliteState& state)
-{
-    std::cout << "UTC: "
-              << TimeUtils::toISO8601(
-                     state.timestamp
-                 )
-              << "\n";
-
-    std::cout << "Position (TEME): ";
-    printVector(state.position);
-    std::cout << " km\n";
-
-    std::cout << "Velocity (TEME): ";
-    printVector(state.velocity);
-    std::cout << " km/s\n";
-
-    std::cout << "Speed: "
-              << state.getSpeed()
-              << " km/s\n";
-
-    std::cout << "Geocentric Distance: "
-              << state.getGeocentricDistance()
-              << " km\n";
-
-    // 평균 지구 반지름을 이용한 근사 고도
-    constexpr double EARTH_RADIUS = 6371.0;
-
-    std::cout << "Approximate Altitude: "
-              << state.getGeocentricDistance()
-                 - EARTH_RADIUS
-              << " km\n\n";
 }
 
 int main()
@@ -64,9 +29,8 @@ int main()
     try
     {
         std::cout << std::fixed
-                  << std::setprecision(6);
+                  << std::setprecision(8);
 
-        // OMM 데이터 읽기
         const auto records =
             OMMParser::loadFromFile(
                 "data/samples/iss.csv"
@@ -74,56 +38,91 @@ int main()
 
         const auto& iss = records.at(0);
 
-        // SGP4 초기화
         SGP4Propagator propagator;
-
         propagator.initialize(iss);
 
+        // 재현 가능한 테스트를 위해 Epoch 사용
+        const auto time = propagator.getEpoch();
+
+        const auto teme =
+            propagator.propagate(time);
+
+        const auto ecef =
+            CoordinateTransform::temeToECEF(teme);
+
+        const double gmst =
+            CoordinateTransform::calculateGMST(time);
+
         std::cout << "[SATELLITE]\n";
-
-        std::cout << "Name: "
-                  << iss.name << "\n";
-
+        std::cout << "Name: " << iss.name << "\n";
         std::cout << "NORAD ID: "
                   << iss.noradId << "\n";
 
-        std::cout << "Epoch: "
-                  << TimeUtils::toISO8601(
-                         propagator.getEpoch()
-                     )
+        std::cout << "UTC: "
+                  << TimeUtils::toISO8601(time)
                   << "\n";
 
-        std::cout << "SGP4 Initialized: "
-                  << std::boolalpha
-                  << propagator.isInitialized()
-                  << "\n\n";
+        std::cout << "GMST: "
+                  << gmst
+                  << " rad\n";
 
-        // Epoch부터 90분까지 30분 간격 계산
-        for (int minute = 0;
-             minute <= 90;
-             minute += 30)
-        {
-            std::cout << "[PROPAGATION +"
-                      << minute
-                      << " MIN]\n";
+        std::cout << "GMST: "
+                  << gmst * 180.0
+                     / std::numbers::pi_v<double>
+                  << " deg\n\n";
 
-            const auto state =
-                propagator.propagateMinutes(
-                    static_cast<double>(minute)
-                );
+        std::cout << "[TEME]\n";
 
-            printState(state);
-        }
+        std::cout << "Position: ";
+        printVector(teme.position);
+        std::cout << " km\n";
 
-        // 현재 시각 기준 궤도 예측
-        std::cout << "[CURRENT STATE]\n";
+        std::cout << "Velocity: ";
+        printVector(teme.velocity);
+        std::cout << " km/s\n\n";
 
-        const auto now = TimeUtils::now();
+        std::cout << "[ECEF APPROXIMATION]\n";
 
-        const auto currentState =
-            propagator.propagate(now);
+        std::cout << "Position: ";
+        printVector(ecef.position);
+        std::cout << " km\n";
 
-        printState(currentState);
+        std::cout << "Velocity: ";
+        printVector(ecef.velocity);
+        std::cout << " km/s\n\n";
+
+        std::cout << "[VALIDATION]\n";
+
+        const double temeDistance =
+            teme.position.magnitude();
+
+        const double ecefDistance =
+            ecef.position.magnitude();
+
+        std::cout << "TEME Distance: "
+                  << temeDistance << " km\n";
+
+        std::cout << "ECEF Distance: "
+                  << ecefDistance << " km\n";
+
+        std::cout << "Distance Difference: "
+                  << std::abs(
+                         temeDistance - ecefDistance
+                     )
+                  << " km\n";
+
+        // 회전 행렬 역변환 검증
+        const auto restored =
+            CoordinateTransform::rotateZ(
+                ecef.position,
+                -gmst
+            );
+
+        std::cout << "Round Trip Error: "
+                  << restored.distanceTo(
+                         teme.position
+                     )
+                  << " km\n";
     }
     catch (const std::exception& error)
     {

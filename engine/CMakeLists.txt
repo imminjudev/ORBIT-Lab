@@ -30,6 +30,7 @@ add_library(orbit_core STATIC
     src/satellite/TLEParser.cpp
     src/satellite/OMMParser.cpp
     src/propagation/SGP4Propagator.cpp
+    src/coordinates/CoordinateTransform.cpp
 )
 
 target_include_directories(orbit_core PUBLIC

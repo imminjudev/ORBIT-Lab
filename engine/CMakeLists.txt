@@ -74,6 +74,7 @@ add_library(orbit_core STATIC
     src/optimization/CachedAllPairsAnalyzer.cpp
     src/optimization/ThreadPool.cpp
     src/optimization/ParallelAllPairsAnalyzer.cpp
+    src/optimization/SpatialGrid3D.cpp
 )
 
 target_include_directories(orbit_core PUBLIC
@@ -185,6 +186,11 @@ orbit_executable(
     src/parallel_all_pairs_main.cpp
 )
 
+orbit_executable(
+    spatial_grid_engine
+    src/spatial_grid_main.cpp
+)
+
 # ====================================
 # Automated Tests
 # ====================================
@@ -246,7 +252,7 @@ orbit_test(
 orbit_test(
     closest_approach_test
     tests/ClosestApproachTest.cpp
-    ClosestApproach_Verification
+    ClosestApproachRefiner_Verification
 )
 
 orbit_test(
@@ -297,8 +303,14 @@ orbit_test(
     ParallelAllPairsAnalyzer_Verification
 )
 
+orbit_test(
+    spatial_grid_test
+    tests/SpatialGrid3DTest.cpp
+    SpatialGrid3D_Verification
+)
+
 # ====================================
-# Concurrent Test Timeouts
+# Test Timeouts
 # ====================================
 
 set_tests_properties(
@@ -310,6 +322,7 @@ set_tests_properties(
 
 set_tests_properties(
     ParallelAllPairsAnalyzer_Verification
+    SpatialGrid3D_Verification
 
     PROPERTIES
     TIMEOUT 60

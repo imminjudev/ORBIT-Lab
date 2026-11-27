@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.20)
 
 project(
     ORBIT_Lab
-    VERSION 0.3.0
+    VERSION 0.4.0
     LANGUAGES CXX
 )
 
@@ -76,9 +76,11 @@ add_library(orbit_core STATIC
     src/optimization/ParallelAllPairsAnalyzer.cpp
     src/optimization/SpatialGrid3D.cpp
     src/optimization/SpatialHash3D.cpp
-
     src/optimization/SpatialTemporalScreener.cpp
     src/optimization/SpatialTemporalAnalyzer.cpp
+
+    src/optimization/PerformanceBenchmark.cpp
+    src/optimization/PerformanceReportExporter.cpp
 )
 
 target_include_directories(orbit_core PUBLIC
@@ -205,6 +207,11 @@ orbit_executable(
     src/spatial_temporal_main.cpp
 )
 
+orbit_executable(
+    performance_engine
+    src/performance_main.cpp
+)
+
 # ====================================
 # Automated Tests
 # ====================================
@@ -225,7 +232,6 @@ function(orbit_test target source test_name)
 
     set_tests_properties(
         ${test_name}
-
         PROPERTIES
         WORKING_DIRECTORY
         "${CMAKE_CURRENT_SOURCE_DIR}/.."
@@ -335,15 +341,19 @@ orbit_test(
     SpatialTemporalAnalyzer_Verification
 )
 
+orbit_test(
+    performance_test
+    tests/PerformanceBenchmarkTest.cpp
+    PerformanceBenchmark_Verification
+)
+
 # ====================================
 # Test Timeouts
 # ====================================
 
 set_tests_properties(
     ThreadPool_Verification
-
-    PROPERTIES
-    TIMEOUT 30
+    PROPERTIES TIMEOUT 30
 )
 
 set_tests_properties(
@@ -351,7 +361,10 @@ set_tests_properties(
     SpatialGrid3D_Verification
     SpatialHash3D_Verification
     SpatialTemporalAnalyzer_Verification
+    PROPERTIES TIMEOUT 60
+)
 
-    PROPERTIES
-    TIMEOUT 60
+set_tests_properties(
+    PerformanceBenchmark_Verification
+    PROPERTIES TIMEOUT 120
 )

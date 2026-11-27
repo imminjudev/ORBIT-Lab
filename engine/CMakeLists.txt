@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.20)
 
 project(
     ORBIT_Lab
-    VERSION 0.2.0
+    VERSION 0.3.0
     LANGUAGES CXX
 )
 
@@ -50,6 +50,8 @@ add_library(orbit_core STATIC
     src/conjunction/AllPairsAnalyzer.cpp
     src/conjunction/ConjunctionIntervalMerger.cpp
     src/conjunction/ConjunctionRiskClassifier.cpp
+    src/conjunction/ConjunctionReportExporter.cpp
+    src/conjunction/ConjunctionBenchmark.cpp
 )
 
 target_include_directories(orbit_core PUBLIC
@@ -83,6 +85,10 @@ add_executable(all_pairs_engine
 
 add_executable(screening_engine
     src/screening_main.cpp
+)
+
+add_executable(benchmark_engine
+    src/benchmark_main.cpp
 )
 
 # Automated Tests
@@ -122,6 +128,10 @@ add_executable(conjunction_risk_test
     tests/ConjunctionRiskTest.cpp
 )
 
+add_executable(conjunction_benchmark_test
+    tests/ConjunctionBenchmarkTest.cpp
+)
+
 # Executable Targets
 set(ORBIT_EXECUTABLES
     orbit_engine
@@ -130,6 +140,7 @@ set(ORBIT_EXECUTABLES
     encounter_engine
     all_pairs_engine
     screening_engine
+    benchmark_engine
 
     sgp4_test
     eclipse_test
@@ -140,6 +151,7 @@ set(ORBIT_EXECUTABLES
     encounter_analyzer_test
     all_pairs_analyzer_test
     conjunction_risk_test
+    conjunction_benchmark_test
 )
 
 # Link Executables
@@ -228,6 +240,11 @@ add_test(
     COMMAND conjunction_risk_test
 )
 
+add_test(
+    NAME ConjunctionBenchmark_Verification
+    COMMAND conjunction_benchmark_test
+)
+
 set_tests_properties(
     SGP4_Verification
     Eclipse_Verification
@@ -238,6 +255,7 @@ set_tests_properties(
     EncounterAnalyzer_Verification
     AllPairsAnalyzer_Verification
     ConjunctionRisk_Verification
+    ConjunctionBenchmark_Verification
 
     PROPERTIES
     WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/.."

@@ -48,6 +48,8 @@ add_library(orbit_core STATIC
     src/conjunction/ClosestApproachRefiner.cpp
     src/conjunction/EncounterAnalyzer.cpp
     src/conjunction/AllPairsAnalyzer.cpp
+    src/conjunction/ConjunctionIntervalMerger.cpp
+    src/conjunction/ConjunctionRiskClassifier.cpp
 )
 
 target_include_directories(orbit_core PUBLIC
@@ -77,6 +79,10 @@ add_executable(encounter_engine
 
 add_executable(all_pairs_engine
     src/all_pairs_main.cpp
+)
+
+add_executable(screening_engine
+    src/screening_main.cpp
 )
 
 # Automated Tests
@@ -112,6 +118,10 @@ add_executable(all_pairs_analyzer_test
     tests/AllPairsAnalyzerTest.cpp
 )
 
+add_executable(conjunction_risk_test
+    tests/ConjunctionRiskTest.cpp
+)
+
 # Executable Targets
 set(ORBIT_EXECUTABLES
     orbit_engine
@@ -119,6 +129,7 @@ set(ORBIT_EXECUTABLES
     tca_engine
     encounter_engine
     all_pairs_engine
+    screening_engine
 
     sgp4_test
     eclipse_test
@@ -128,6 +139,7 @@ set(ORBIT_EXECUTABLES
     closest_approach_test
     encounter_analyzer_test
     all_pairs_analyzer_test
+    conjunction_risk_test
 )
 
 # Link Executables
@@ -211,6 +223,11 @@ add_test(
     COMMAND all_pairs_analyzer_test
 )
 
+add_test(
+    NAME ConjunctionRisk_Verification
+    COMMAND conjunction_risk_test
+)
+
 set_tests_properties(
     SGP4_Verification
     Eclipse_Verification
@@ -220,6 +237,7 @@ set_tests_properties(
     ClosestApproach_Verification
     EncounterAnalyzer_Verification
     AllPairsAnalyzer_Verification
+    ConjunctionRisk_Verification
 
     PROPERTIES
     WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/.."

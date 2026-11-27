@@ -14,10 +14,6 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
-# ====================================
-# Thread Library
-# ====================================
-
 find_package(Threads REQUIRED)
 
 # ====================================
@@ -31,6 +27,12 @@ add_library(sgp4 STATIC
 target_include_directories(sgp4 PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/external/sgp4
 )
+
+if(MSVC)
+    target_compile_definitions(sgp4 PRIVATE
+        _CRT_SECURE_NO_WARNINGS
+    )
+endif()
 
 # ====================================
 # ORBIT Core Engine
@@ -71,6 +73,7 @@ add_library(orbit_core STATIC
     src/optimization/SatelliteStateCache.cpp
     src/optimization/CachedAllPairsAnalyzer.cpp
     src/optimization/ThreadPool.cpp
+    src/optimization/ParallelAllPairsAnalyzer.cpp
 )
 
 target_include_directories(orbit_core PUBLIC
@@ -83,274 +86,231 @@ target_link_libraries(orbit_core PUBLIC
 )
 
 # ====================================
+# Compiler Options
+# ====================================
+
+function(orbit_compiler_options target)
+
+    if(MSVC)
+        target_compile_options(${target} PRIVATE
+            /W4
+            /utf-8
+        )
+    else()
+        target_compile_options(${target} PRIVATE
+            -Wall
+            -Wextra
+            -Wpedantic
+        )
+    endif()
+
+endfunction()
+
+orbit_compiler_options(orbit_core)
+
+# ====================================
+# Executable Helper
+# ====================================
+
+function(orbit_executable target source)
+
+    add_executable(${target}
+        ${source}
+    )
+
+    target_link_libraries(${target} PRIVATE
+        orbit_core
+    )
+
+    orbit_compiler_options(${target})
+
+endfunction()
+
+# ====================================
 # Applications
 # ====================================
 
-add_executable(orbit_engine
+orbit_executable(
+    orbit_engine
     src/main.cpp
 )
 
-add_executable(conjunction_engine
+orbit_executable(
+    conjunction_engine
     src/conjunction_main.cpp
 )
 
-add_executable(tca_engine
+orbit_executable(
+    tca_engine
     src/tca_main.cpp
 )
 
-add_executable(encounter_engine
+orbit_executable(
+    encounter_engine
     src/encounter_main.cpp
 )
 
-add_executable(all_pairs_engine
+orbit_executable(
+    all_pairs_engine
     src/all_pairs_main.cpp
 )
 
-add_executable(screening_engine
+orbit_executable(
+    screening_engine
     src/screening_main.cpp
 )
 
-add_executable(benchmark_engine
+orbit_executable(
+    benchmark_engine
     src/benchmark_main.cpp
 )
 
-add_executable(cache_engine
+orbit_executable(
+    cache_engine
     src/cache_main.cpp
 )
 
-add_executable(cached_all_pairs_engine
+orbit_executable(
+    cached_all_pairs_engine
     src/cached_all_pairs_main.cpp
 )
 
-add_executable(thread_pool_engine
+orbit_executable(
+    thread_pool_engine
     src/thread_pool_main.cpp
+)
+
+orbit_executable(
+    parallel_all_pairs_engine
+    src/parallel_all_pairs_main.cpp
 )
 
 # ====================================
 # Automated Tests
 # ====================================
 
-add_executable(sgp4_test
-    tests/SGP4Test.cpp
-)
-
-add_executable(eclipse_test
-    tests/EclipseTest.cpp
-)
-
-add_executable(observation_planner_test
-    tests/ObservationPlannerTest.cpp
-)
-
-add_executable(relative_motion_test
-    tests/RelativeMotionTest.cpp
-)
-
-add_executable(conjunction_detector_test
-    tests/ConjunctionDetectorTest.cpp
-)
-
-add_executable(closest_approach_test
-    tests/ClosestApproachTest.cpp
-)
-
-add_executable(encounter_analyzer_test
-    tests/EncounterAnalyzerTest.cpp
-)
-
-add_executable(all_pairs_analyzer_test
-    tests/AllPairsAnalyzerTest.cpp
-)
-
-add_executable(conjunction_risk_test
-    tests/ConjunctionRiskTest.cpp
-)
-
-add_executable(conjunction_benchmark_test
-    tests/ConjunctionBenchmarkTest.cpp
-)
-
-add_executable(satellite_state_cache_test
-    tests/SatelliteStateCacheTest.cpp
-)
-
-add_executable(cached_all_pairs_analyzer_test
-    tests/CachedAllPairsAnalyzerTest.cpp
-)
-
-add_executable(thread_pool_test
-    tests/ThreadPoolTest.cpp
-)
-
-# ====================================
-# Executable Targets
-# ====================================
-
-set(ORBIT_EXECUTABLES
-    orbit_engine
-    conjunction_engine
-    tca_engine
-    encounter_engine
-    all_pairs_engine
-    screening_engine
-    benchmark_engine
-    cache_engine
-    cached_all_pairs_engine
-    thread_pool_engine
-
-    sgp4_test
-    eclipse_test
-    observation_planner_test
-    relative_motion_test
-    conjunction_detector_test
-    closest_approach_test
-    encounter_analyzer_test
-    all_pairs_analyzer_test
-    conjunction_risk_test
-    conjunction_benchmark_test
-    satellite_state_cache_test
-    cached_all_pairs_analyzer_test
-    thread_pool_test
-)
-
-# ====================================
-# Link Executables
-# ====================================
-
-foreach(target ${ORBIT_EXECUTABLES})
-    target_link_libraries(${target} PRIVATE
-        orbit_core
-    )
-endforeach()
-
-# ====================================
-# Compiler Options
-# ====================================
-
-set(ORBIT_TARGETS
-    orbit_core
-    ${ORBIT_EXECUTABLES}
-)
-
-if(MSVC)
-
-    foreach(target ${ORBIT_TARGETS})
-        target_compile_options(${target} PRIVATE
-            /W4
-            /utf-8
-        )
-    endforeach()
-
-    target_compile_definitions(sgp4 PRIVATE
-        _CRT_SECURE_NO_WARNINGS
-    )
-
-else()
-
-    foreach(target ${ORBIT_TARGETS})
-        target_compile_options(${target} PRIVATE
-            -Wall
-            -Wextra
-            -Wpedantic
-        )
-    endforeach()
-
-endif()
-
-# ====================================
-# CTest
-# ====================================
-
 enable_testing()
 
-add_test(
-    NAME SGP4_Verification
-    COMMAND sgp4_test
-)
+function(orbit_test target source test_name)
 
-add_test(
-    NAME Eclipse_Verification
-    COMMAND eclipse_test
-)
+    orbit_executable(
+        ${target}
+        ${source}
+    )
 
-add_test(
-    NAME ObservationPlanner_Verification
-    COMMAND observation_planner_test
-)
+    add_test(
+        NAME ${test_name}
+        COMMAND ${target}
+    )
 
-add_test(
-    NAME RelativeMotion_Verification
-    COMMAND relative_motion_test
-)
+    set_tests_properties(
+        ${test_name}
 
-add_test(
-    NAME ConjunctionDetector_Verification
-    COMMAND conjunction_detector_test
-)
+        PROPERTIES
+        WORKING_DIRECTORY
+        "${CMAKE_CURRENT_SOURCE_DIR}/.."
+    )
 
-add_test(
-    NAME ClosestApproach_Verification
-    COMMAND closest_approach_test
-)
+endfunction()
 
-add_test(
-    NAME EncounterAnalyzer_Verification
-    COMMAND encounter_analyzer_test
-)
-
-add_test(
-    NAME AllPairsAnalyzer_Verification
-    COMMAND all_pairs_analyzer_test
-)
-
-add_test(
-    NAME ConjunctionRisk_Verification
-    COMMAND conjunction_risk_test
-)
-
-add_test(
-    NAME ConjunctionBenchmark_Verification
-    COMMAND conjunction_benchmark_test
-)
-
-add_test(
-    NAME SatelliteStateCache_Verification
-    COMMAND satellite_state_cache_test
-)
-
-add_test(
-    NAME CachedAllPairsAnalyzer_Verification
-    COMMAND cached_all_pairs_analyzer_test
-)
-
-add_test(
-    NAME ThreadPool_Verification
-    COMMAND thread_pool_test
-)
-
-set_tests_properties(
+orbit_test(
+    sgp4_test
+    tests/SGP4Test.cpp
     SGP4_Verification
-    Eclipse_Verification
-    ObservationPlanner_Verification
-    RelativeMotion_Verification
-    ConjunctionDetector_Verification
-    ClosestApproach_Verification
-    EncounterAnalyzer_Verification
-    AllPairsAnalyzer_Verification
-    ConjunctionRisk_Verification
-    ConjunctionBenchmark_Verification
-    SatelliteStateCache_Verification
-    CachedAllPairsAnalyzer_Verification
-    ThreadPool_Verification
-
-    PROPERTIES
-    WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/.."
 )
 
-# 교착 상태 등으로 테스트가 무한 대기하는 상황 방지
+orbit_test(
+    eclipse_test
+    tests/EclipseTest.cpp
+    Eclipse_Verification
+)
+
+orbit_test(
+    observation_planner_test
+    tests/ObservationPlannerTest.cpp
+    ObservationPlanner_Verification
+)
+
+orbit_test(
+    relative_motion_test
+    tests/RelativeMotionTest.cpp
+    RelativeMotion_Verification
+)
+
+orbit_test(
+    conjunction_detector_test
+    tests/ConjunctionDetectorTest.cpp
+    ConjunctionDetector_Verification
+)
+
+orbit_test(
+    closest_approach_test
+    tests/ClosestApproachTest.cpp
+    ClosestApproach_Verification
+)
+
+orbit_test(
+    encounter_analyzer_test
+    tests/EncounterAnalyzerTest.cpp
+    EncounterAnalyzer_Verification
+)
+
+orbit_test(
+    all_pairs_analyzer_test
+    tests/AllPairsAnalyzerTest.cpp
+    AllPairsAnalyzer_Verification
+)
+
+orbit_test(
+    conjunction_risk_test
+    tests/ConjunctionRiskTest.cpp
+    ConjunctionRisk_Verification
+)
+
+orbit_test(
+    conjunction_benchmark_test
+    tests/ConjunctionBenchmarkTest.cpp
+    ConjunctionBenchmark_Verification
+)
+
+orbit_test(
+    satellite_state_cache_test
+    tests/SatelliteStateCacheTest.cpp
+    SatelliteStateCache_Verification
+)
+
+orbit_test(
+    cached_all_pairs_analyzer_test
+    tests/CachedAllPairsAnalyzerTest.cpp
+    CachedAllPairsAnalyzer_Verification
+)
+
+orbit_test(
+    thread_pool_test
+    tests/ThreadPoolTest.cpp
+    ThreadPool_Verification
+)
+
+orbit_test(
+    parallel_all_pairs_analyzer_test
+    tests/ParallelAllPairsAnalyzerTest.cpp
+    ParallelAllPairsAnalyzer_Verification
+)
+
+# ====================================
+# Concurrent Test Timeouts
+# ====================================
+
 set_tests_properties(
     ThreadPool_Verification
 
     PROPERTIES
     TIMEOUT 30
+)
+
+set_tests_properties(
+    ParallelAllPairsAnalyzer_Verification
+
+    PROPERTIES
+    TIMEOUT 60
 )

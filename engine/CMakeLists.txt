@@ -47,6 +47,7 @@ add_library(orbit_core STATIC
     src/conjunction/ConjunctionDetector.cpp
     src/conjunction/ClosestApproachRefiner.cpp
     src/conjunction/EncounterAnalyzer.cpp
+    src/conjunction/AllPairsAnalyzer.cpp
 )
 
 target_include_directories(orbit_core PUBLIC
@@ -72,6 +73,10 @@ add_executable(tca_engine
 
 add_executable(encounter_engine
     src/encounter_main.cpp
+)
+
+add_executable(all_pairs_engine
+    src/all_pairs_main.cpp
 )
 
 # Automated Tests
@@ -103,12 +108,17 @@ add_executable(encounter_analyzer_test
     tests/EncounterAnalyzerTest.cpp
 )
 
+add_executable(all_pairs_analyzer_test
+    tests/AllPairsAnalyzerTest.cpp
+)
+
 # Executable Targets
 set(ORBIT_EXECUTABLES
     orbit_engine
     conjunction_engine
     tca_engine
     encounter_engine
+    all_pairs_engine
 
     sgp4_test
     eclipse_test
@@ -117,6 +127,7 @@ set(ORBIT_EXECUTABLES
     conjunction_detector_test
     closest_approach_test
     encounter_analyzer_test
+    all_pairs_analyzer_test
 )
 
 # Link Executables
@@ -195,6 +206,11 @@ add_test(
     COMMAND encounter_analyzer_test
 )
 
+add_test(
+    NAME AllPairsAnalyzer_Verification
+    COMMAND all_pairs_analyzer_test
+)
+
 set_tests_properties(
     SGP4_Verification
     Eclipse_Verification
@@ -203,6 +219,7 @@ set_tests_properties(
     ConjunctionDetector_Verification
     ClosestApproach_Verification
     EncounterAnalyzer_Verification
+    AllPairsAnalyzer_Verification
 
     PROPERTIES
     WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/.."

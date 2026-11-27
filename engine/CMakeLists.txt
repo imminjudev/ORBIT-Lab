@@ -6,12 +6,18 @@ project(
     LANGUAGES CXX
 )
 
+# ====================================
 # C++ Standard
+# ====================================
+
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
+# ====================================
 # External SGP4 Library
+# ====================================
+
 add_library(sgp4 STATIC
     external/sgp4/SGP4.cpp
 )
@@ -20,7 +26,10 @@ target_include_directories(sgp4 PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/external/sgp4
 )
 
+# ====================================
 # ORBIT Core Engine
+# ====================================
+
 add_library(orbit_core STATIC
 
     src/core/Vector3.cpp
@@ -54,6 +63,7 @@ add_library(orbit_core STATIC
     src/conjunction/ConjunctionBenchmark.cpp
 
     src/optimization/SatelliteStateCache.cpp
+    src/optimization/CachedAllPairsAnalyzer.cpp
 )
 
 target_include_directories(orbit_core PUBLIC
@@ -98,6 +108,10 @@ add_executable(benchmark_engine
 
 add_executable(cache_engine
     src/cache_main.cpp
+)
+
+add_executable(cached_all_pairs_engine
+    src/cached_all_pairs_main.cpp
 )
 
 # ====================================
@@ -148,6 +162,10 @@ add_executable(satellite_state_cache_test
     tests/SatelliteStateCacheTest.cpp
 )
 
+add_executable(cached_all_pairs_analyzer_test
+    tests/CachedAllPairsAnalyzerTest.cpp
+)
+
 # ====================================
 # Executable Targets
 # ====================================
@@ -161,6 +179,7 @@ set(ORBIT_EXECUTABLES
     screening_engine
     benchmark_engine
     cache_engine
+    cached_all_pairs_engine
 
     sgp4_test
     eclipse_test
@@ -173,9 +192,13 @@ set(ORBIT_EXECUTABLES
     conjunction_risk_test
     conjunction_benchmark_test
     satellite_state_cache_test
+    cached_all_pairs_analyzer_test
 )
 
+# ====================================
 # Link Executables
+# ====================================
+
 foreach(target ${ORBIT_EXECUTABLES})
     target_link_libraries(${target} PRIVATE
         orbit_core
@@ -277,6 +300,11 @@ add_test(
     COMMAND satellite_state_cache_test
 )
 
+add_test(
+    NAME CachedAllPairsAnalyzer_Verification
+    COMMAND cached_all_pairs_analyzer_test
+)
+
 set_tests_properties(
     SGP4_Verification
     Eclipse_Verification
@@ -289,6 +317,7 @@ set_tests_properties(
     ConjunctionRisk_Verification
     ConjunctionBenchmark_Verification
     SatelliteStateCache_Verification
+    CachedAllPairsAnalyzer_Verification
 
     PROPERTIES
     WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/.."

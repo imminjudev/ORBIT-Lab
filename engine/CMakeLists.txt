@@ -76,6 +76,9 @@ add_library(orbit_core STATIC
     src/optimization/ParallelAllPairsAnalyzer.cpp
     src/optimization/SpatialGrid3D.cpp
     src/optimization/SpatialHash3D.cpp
+
+    src/optimization/SpatialTemporalScreener.cpp
+    src/optimization/SpatialTemporalAnalyzer.cpp
 )
 
 target_include_directories(orbit_core PUBLIC
@@ -94,20 +97,16 @@ target_link_libraries(orbit_core PUBLIC
 function(orbit_compiler_options target)
 
     if(MSVC)
-
         target_compile_options(${target} PRIVATE
             /W4
             /utf-8
         )
-
     else()
-
         target_compile_options(${target} PRIVATE
             -Wall
             -Wextra
             -Wpedantic
         )
-
     endif()
 
 endfunction()
@@ -199,6 +198,11 @@ orbit_executable(
 orbit_executable(
     spatial_hash_engine
     src/spatial_hash_main.cpp
+)
+
+orbit_executable(
+    spatial_temporal_engine
+    src/spatial_temporal_main.cpp
 )
 
 # ====================================
@@ -325,6 +329,12 @@ orbit_test(
     SpatialHash3D_Verification
 )
 
+orbit_test(
+    spatial_temporal_test
+    tests/SpatialTemporalAnalyzerTest.cpp
+    SpatialTemporalAnalyzer_Verification
+)
+
 # ====================================
 # Test Timeouts
 # ====================================
@@ -340,6 +350,7 @@ set_tests_properties(
     ParallelAllPairsAnalyzer_Verification
     SpatialGrid3D_Verification
     SpatialHash3D_Verification
+    SpatialTemporalAnalyzer_Verification
 
     PROPERTIES
     TIMEOUT 60

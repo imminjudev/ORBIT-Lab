@@ -59,6 +59,7 @@ add_library(orbit_core STATIC
 
     src/astronomy/SolarPositionCalculator.cpp
     src/astronomy/EclipseCalculator.cpp
+    src/astronomy/CelestialCoordinateTransform.cpp
 
     src/conjunction/RelativeMotionCalculator.cpp
     src/conjunction/ConjunctionDetector.cpp
@@ -78,7 +79,6 @@ add_library(orbit_core STATIC
     src/optimization/SpatialHash3D.cpp
     src/optimization/SpatialTemporalScreener.cpp
     src/optimization/SpatialTemporalAnalyzer.cpp
-
     src/optimization/PerformanceBenchmark.cpp
     src/optimization/PerformanceReportExporter.cpp
 )
@@ -99,16 +99,20 @@ target_link_libraries(orbit_core PUBLIC
 function(orbit_compiler_options target)
 
     if(MSVC)
+
         target_compile_options(${target} PRIVATE
             /W4
             /utf-8
         )
+
     else()
+
         target_compile_options(${target} PRIVATE
             -Wall
             -Wextra
             -Wpedantic
         )
+
     endif()
 
 endfunction()
@@ -210,6 +214,11 @@ orbit_executable(
 orbit_executable(
     performance_engine
     src/performance_main.cpp
+)
+
+orbit_executable(
+    celestial_engine
+    src/celestial_main.cpp
 )
 
 # ====================================
@@ -347,6 +356,12 @@ orbit_test(
     PerformanceBenchmark_Verification
 )
 
+orbit_test(
+    celestial_test
+    tests/CelestialCoordinateTransformTest.cpp
+    CelestialCoordinateTransform_Verification
+)
+
 # ====================================
 # Test Timeouts
 # ====================================
@@ -367,4 +382,9 @@ set_tests_properties(
 set_tests_properties(
     PerformanceBenchmark_Verification
     PROPERTIES TIMEOUT 120
+)
+
+set_tests_properties(
+    CelestialCoordinateTransform_Verification
+    PROPERTIES TIMEOUT 30
 )

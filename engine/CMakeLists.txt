@@ -1,4 +1,3 @@
-
 cmake_minimum_required(VERSION 3.20)
 
 project(
@@ -47,6 +46,7 @@ add_library(orbit_core STATIC
     src/conjunction/RelativeMotionCalculator.cpp
     src/conjunction/ConjunctionDetector.cpp
     src/conjunction/ClosestApproachRefiner.cpp
+    src/conjunction/EncounterAnalyzer.cpp
 )
 
 target_include_directories(orbit_core PUBLIC
@@ -57,49 +57,50 @@ target_link_libraries(orbit_core PUBLIC
     sgp4
 )
 
-# Observation Application
+# Applications
 add_executable(orbit_engine
     src/main.cpp
 )
 
-# Conjunction Application
 add_executable(conjunction_engine
     src/conjunction_main.cpp
 )
 
-# Closest Approach Application
 add_executable(tca_engine
     src/tca_main.cpp
 )
 
-# SGP4 Verification Test
+add_executable(encounter_engine
+    src/encounter_main.cpp
+)
+
+# Automated Tests
 add_executable(sgp4_test
     tests/SGP4Test.cpp
 )
 
-# Eclipse Verification Test
 add_executable(eclipse_test
     tests/EclipseTest.cpp
 )
 
-# Observation Planner Verification Test
 add_executable(observation_planner_test
     tests/ObservationPlannerTest.cpp
 )
 
-# Relative Motion Verification Test
 add_executable(relative_motion_test
     tests/RelativeMotionTest.cpp
 )
 
-# Conjunction Detector Verification Test
 add_executable(conjunction_detector_test
     tests/ConjunctionDetectorTest.cpp
 )
 
-# Closest Approach Verification Test
 add_executable(closest_approach_test
     tests/ClosestApproachTest.cpp
+)
+
+add_executable(encounter_analyzer_test
+    tests/EncounterAnalyzerTest.cpp
 )
 
 # Executable Targets
@@ -107,15 +108,18 @@ set(ORBIT_EXECUTABLES
     orbit_engine
     conjunction_engine
     tca_engine
+    encounter_engine
+
     sgp4_test
     eclipse_test
     observation_planner_test
     relative_motion_test
     conjunction_detector_test
     closest_approach_test
+    encounter_analyzer_test
 )
 
-# Link All Executables
+# Link Executables
 foreach(target ${ORBIT_EXECUTABLES})
     target_link_libraries(${target} PRIVATE
         orbit_core
@@ -186,6 +190,11 @@ add_test(
     COMMAND closest_approach_test
 )
 
+add_test(
+    NAME EncounterAnalyzer_Verification
+    COMMAND encounter_analyzer_test
+)
+
 set_tests_properties(
     SGP4_Verification
     Eclipse_Verification
@@ -193,6 +202,7 @@ set_tests_properties(
     RelativeMotion_Verification
     ConjunctionDetector_Verification
     ClosestApproach_Verification
+    EncounterAnalyzer_Verification
 
     PROPERTIES
     WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/.."

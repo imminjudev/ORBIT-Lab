@@ -52,6 +52,8 @@ add_library(orbit_core STATIC
     src/conjunction/ConjunctionRiskClassifier.cpp
     src/conjunction/ConjunctionReportExporter.cpp
     src/conjunction/ConjunctionBenchmark.cpp
+
+    src/optimization/SatelliteStateCache.cpp
 )
 
 target_include_directories(orbit_core PUBLIC
@@ -62,7 +64,10 @@ target_link_libraries(orbit_core PUBLIC
     sgp4
 )
 
+# ====================================
 # Applications
+# ====================================
+
 add_executable(orbit_engine
     src/main.cpp
 )
@@ -91,7 +96,14 @@ add_executable(benchmark_engine
     src/benchmark_main.cpp
 )
 
+add_executable(cache_engine
+    src/cache_main.cpp
+)
+
+# ====================================
 # Automated Tests
+# ====================================
+
 add_executable(sgp4_test
     tests/SGP4Test.cpp
 )
@@ -132,7 +144,14 @@ add_executable(conjunction_benchmark_test
     tests/ConjunctionBenchmarkTest.cpp
 )
 
+add_executable(satellite_state_cache_test
+    tests/SatelliteStateCacheTest.cpp
+)
+
+# ====================================
 # Executable Targets
+# ====================================
+
 set(ORBIT_EXECUTABLES
     orbit_engine
     conjunction_engine
@@ -141,6 +160,7 @@ set(ORBIT_EXECUTABLES
     all_pairs_engine
     screening_engine
     benchmark_engine
+    cache_engine
 
     sgp4_test
     eclipse_test
@@ -152,6 +172,7 @@ set(ORBIT_EXECUTABLES
     all_pairs_analyzer_test
     conjunction_risk_test
     conjunction_benchmark_test
+    satellite_state_cache_test
 )
 
 # Link Executables
@@ -161,7 +182,10 @@ foreach(target ${ORBIT_EXECUTABLES})
     )
 endforeach()
 
+# ====================================
 # Compiler Options
+# ====================================
+
 set(ORBIT_TARGETS
     orbit_core
     ${ORBIT_EXECUTABLES}
@@ -192,7 +216,10 @@ else()
 
 endif()
 
+# ====================================
 # CTest
+# ====================================
+
 enable_testing()
 
 add_test(
@@ -245,6 +272,11 @@ add_test(
     COMMAND conjunction_benchmark_test
 )
 
+add_test(
+    NAME SatelliteStateCache_Verification
+    COMMAND satellite_state_cache_test
+)
+
 set_tests_properties(
     SGP4_Verification
     Eclipse_Verification
@@ -256,6 +288,7 @@ set_tests_properties(
     AllPairsAnalyzer_Verification
     ConjunctionRisk_Verification
     ConjunctionBenchmark_Verification
+    SatelliteStateCache_Verification
 
     PROPERTIES
     WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/.."

@@ -45,6 +45,7 @@ add_library(orbit_core STATIC
     src/astronomy/EclipseCalculator.cpp
 
     src/conjunction/RelativeMotionCalculator.cpp
+    src/conjunction/ConjunctionDetector.cpp
 )
 
 target_include_directories(orbit_core PUBLIC
@@ -111,6 +112,16 @@ target_link_libraries(
     orbit_core
 )
 
+# Conjunction Detector Verification Test
+add_executable(conjunction_detector_test
+    tests/ConjunctionDetectorTest.cpp
+)
+
+target_link_libraries(
+    conjunction_detector_test PRIVATE
+    orbit_core
+)
+
 # Compiler Options
 set(ORBIT_TARGETS
     orbit_core
@@ -120,6 +131,7 @@ set(ORBIT_TARGETS
     eclipse_test
     observation_planner_test
     relative_motion_test
+    conjunction_detector_test
 )
 
 if(MSVC)
@@ -174,11 +186,17 @@ add_test(
     COMMAND relative_motion_test
 )
 
+add_test(
+    NAME ConjunctionDetector_Verification
+    COMMAND conjunction_detector_test
+)
+
 set_tests_properties(
     SGP4_Verification
     Eclipse_Verification
     ObservationPlanner_Verification
     RelativeMotion_Verification
+    ConjunctionDetector_Verification
 
     PROPERTIES
     WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/.."

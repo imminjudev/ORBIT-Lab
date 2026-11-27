@@ -46,6 +46,7 @@ add_library(orbit_core STATIC
 
     src/conjunction/RelativeMotionCalculator.cpp
     src/conjunction/ConjunctionDetector.cpp
+    src/conjunction/ClosestApproachRefiner.cpp
 )
 
 target_include_directories(orbit_core PUBLIC
@@ -61,17 +62,14 @@ add_executable(orbit_engine
     src/main.cpp
 )
 
-target_link_libraries(orbit_engine PRIVATE
-    orbit_core
-)
-
 # Conjunction Application
 add_executable(conjunction_engine
     src/conjunction_main.cpp
 )
 
-target_link_libraries(conjunction_engine PRIVATE
-    orbit_core
+# Closest Approach Application
+add_executable(tca_engine
+    src/tca_main.cpp
 )
 
 # SGP4 Verification Test
@@ -79,17 +77,9 @@ add_executable(sgp4_test
     tests/SGP4Test.cpp
 )
 
-target_link_libraries(sgp4_test PRIVATE
-    orbit_core
-)
-
 # Eclipse Verification Test
 add_executable(eclipse_test
     tests/EclipseTest.cpp
-)
-
-target_link_libraries(eclipse_test PRIVATE
-    orbit_core
 )
 
 # Observation Planner Verification Test
@@ -97,19 +87,9 @@ add_executable(observation_planner_test
     tests/ObservationPlannerTest.cpp
 )
 
-target_link_libraries(
-    observation_planner_test PRIVATE
-    orbit_core
-)
-
 # Relative Motion Verification Test
 add_executable(relative_motion_test
     tests/RelativeMotionTest.cpp
-)
-
-target_link_libraries(
-    relative_motion_test PRIVATE
-    orbit_core
 )
 
 # Conjunction Detector Verification Test
@@ -117,32 +97,44 @@ add_executable(conjunction_detector_test
     tests/ConjunctionDetectorTest.cpp
 )
 
-target_link_libraries(
-    conjunction_detector_test PRIVATE
-    orbit_core
+# Closest Approach Verification Test
+add_executable(closest_approach_test
+    tests/ClosestApproachTest.cpp
 )
 
-# Compiler Options
-set(ORBIT_TARGETS
-    orbit_core
+# Executable Targets
+set(ORBIT_EXECUTABLES
     orbit_engine
     conjunction_engine
+    tca_engine
     sgp4_test
     eclipse_test
     observation_planner_test
     relative_motion_test
     conjunction_detector_test
+    closest_approach_test
+)
+
+# Link All Executables
+foreach(target ${ORBIT_EXECUTABLES})
+    target_link_libraries(${target} PRIVATE
+        orbit_core
+    )
+endforeach()
+
+# Compiler Options
+set(ORBIT_TARGETS
+    orbit_core
+    ${ORBIT_EXECUTABLES}
 )
 
 if(MSVC)
 
     foreach(target ${ORBIT_TARGETS})
-
         target_compile_options(${target} PRIVATE
             /W4
             /utf-8
         )
-
     endforeach()
 
     target_compile_definitions(sgp4 PRIVATE
@@ -152,13 +144,11 @@ if(MSVC)
 else()
 
     foreach(target ${ORBIT_TARGETS})
-
         target_compile_options(${target} PRIVATE
             -Wall
             -Wextra
             -Wpedantic
         )
-
     endforeach()
 
 endif()
@@ -191,12 +181,18 @@ add_test(
     COMMAND conjunction_detector_test
 )
 
+add_test(
+    NAME ClosestApproach_Verification
+    COMMAND closest_approach_test
+)
+
 set_tests_properties(
     SGP4_Verification
     Eclipse_Verification
     ObservationPlanner_Verification
     RelativeMotion_Verification
     ConjunctionDetector_Verification
+    ClosestApproach_Verification
 
     PROPERTIES
     WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/.."

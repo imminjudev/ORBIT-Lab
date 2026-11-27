@@ -3,7 +3,7 @@ cmake_minimum_required(VERSION 3.20)
 
 project(
     ORBIT_Lab
-    VERSION 0.1.0
+    VERSION 0.2.0
     LANGUAGES CXX
 )
 
@@ -23,6 +23,7 @@ target_include_directories(sgp4 PUBLIC
 
 # ORBIT Core Engine
 add_library(orbit_core STATIC
+
     src/core/Vector3.cpp
     src/core/TimeUtils.cpp
 
@@ -42,6 +43,8 @@ add_library(orbit_core STATIC
 
     src/astronomy/SolarPositionCalculator.cpp
     src/astronomy/EclipseCalculator.cpp
+
+    src/conjunction/RelativeMotionCalculator.cpp
 )
 
 target_include_directories(orbit_core PUBLIC
@@ -52,12 +55,21 @@ target_link_libraries(orbit_core PUBLIC
     sgp4
 )
 
-# Main Application
+# Observation Application
 add_executable(orbit_engine
     src/main.cpp
 )
 
 target_link_libraries(orbit_engine PRIVATE
+    orbit_core
+)
+
+# Conjunction Application
+add_executable(conjunction_engine
+    src/conjunction_main.cpp
+)
+
+target_link_libraries(conjunction_engine PRIVATE
     orbit_core
 )
 
@@ -79,7 +91,7 @@ target_link_libraries(eclipse_test PRIVATE
     orbit_core
 )
 
-# Observation Planner Integration Test
+# Observation Planner Verification Test
 add_executable(observation_planner_test
     tests/ObservationPlannerTest.cpp
 )
@@ -89,20 +101,36 @@ target_link_libraries(
     orbit_core
 )
 
+# Relative Motion Verification Test
+add_executable(relative_motion_test
+    tests/RelativeMotionTest.cpp
+)
+
+target_link_libraries(
+    relative_motion_test PRIVATE
+    orbit_core
+)
+
 # Compiler Options
+set(ORBIT_TARGETS
+    orbit_core
+    orbit_engine
+    conjunction_engine
+    sgp4_test
+    eclipse_test
+    observation_planner_test
+    relative_motion_test
+)
+
 if(MSVC)
 
-    foreach(target
-        orbit_core
-        orbit_engine
-        sgp4_test
-        eclipse_test
-        observation_planner_test
-    )
+    foreach(target ${ORBIT_TARGETS})
+
         target_compile_options(${target} PRIVATE
             /W4
             /utf-8
         )
+
     endforeach()
 
     target_compile_definitions(sgp4 PRIVATE
@@ -111,18 +139,14 @@ if(MSVC)
 
 else()
 
-    foreach(target
-        orbit_core
-        orbit_engine
-        sgp4_test
-        eclipse_test
-        observation_planner_test
-    )
+    foreach(target ${ORBIT_TARGETS})
+
         target_compile_options(${target} PRIVATE
             -Wall
             -Wextra
             -Wpedantic
         )
+
     endforeach()
 
 endif()
@@ -145,10 +169,16 @@ add_test(
     COMMAND observation_planner_test
 )
 
+add_test(
+    NAME RelativeMotion_Verification
+    COMMAND relative_motion_test
+)
+
 set_tests_properties(
     SGP4_Verification
     Eclipse_Verification
     ObservationPlanner_Verification
+    RelativeMotion_Verification
 
     PROPERTIES
     WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/.."

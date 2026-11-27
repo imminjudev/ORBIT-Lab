@@ -15,6 +15,12 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
 # ====================================
+# Thread Library
+# ====================================
+
+find_package(Threads REQUIRED)
+
+# ====================================
 # External SGP4 Library
 # ====================================
 
@@ -64,6 +70,7 @@ add_library(orbit_core STATIC
 
     src/optimization/SatelliteStateCache.cpp
     src/optimization/CachedAllPairsAnalyzer.cpp
+    src/optimization/ThreadPool.cpp
 )
 
 target_include_directories(orbit_core PUBLIC
@@ -72,6 +79,7 @@ target_include_directories(orbit_core PUBLIC
 
 target_link_libraries(orbit_core PUBLIC
     sgp4
+    Threads::Threads
 )
 
 # ====================================
@@ -112,6 +120,10 @@ add_executable(cache_engine
 
 add_executable(cached_all_pairs_engine
     src/cached_all_pairs_main.cpp
+)
+
+add_executable(thread_pool_engine
+    src/thread_pool_main.cpp
 )
 
 # ====================================
@@ -166,6 +178,10 @@ add_executable(cached_all_pairs_analyzer_test
     tests/CachedAllPairsAnalyzerTest.cpp
 )
 
+add_executable(thread_pool_test
+    tests/ThreadPoolTest.cpp
+)
+
 # ====================================
 # Executable Targets
 # ====================================
@@ -180,6 +196,7 @@ set(ORBIT_EXECUTABLES
     benchmark_engine
     cache_engine
     cached_all_pairs_engine
+    thread_pool_engine
 
     sgp4_test
     eclipse_test
@@ -193,6 +210,7 @@ set(ORBIT_EXECUTABLES
     conjunction_benchmark_test
     satellite_state_cache_test
     cached_all_pairs_analyzer_test
+    thread_pool_test
 )
 
 # ====================================
@@ -305,6 +323,11 @@ add_test(
     COMMAND cached_all_pairs_analyzer_test
 )
 
+add_test(
+    NAME ThreadPool_Verification
+    COMMAND thread_pool_test
+)
+
 set_tests_properties(
     SGP4_Verification
     Eclipse_Verification
@@ -318,7 +341,16 @@ set_tests_properties(
     ConjunctionBenchmark_Verification
     SatelliteStateCache_Verification
     CachedAllPairsAnalyzer_Verification
+    ThreadPool_Verification
 
     PROPERTIES
     WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/.."
+)
+
+# 교착 상태 등으로 테스트가 무한 대기하는 상황 방지
+set_tests_properties(
+    ThreadPool_Verification
+
+    PROPERTIES
+    TIMEOUT 30
 )

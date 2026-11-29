@@ -61,6 +61,12 @@ add_library(orbit_core STATIC
     src/astronomy/EclipseCalculator.cpp
     src/astronomy/CelestialCoordinateTransform.cpp
 
+    src/astronomy/AstronomicalTarget.cpp
+    src/astronomy/TargetCatalog.cpp
+    src/astronomy/TargetCatalogParser.cpp
+    src/astronomy/PrecessionCalculator.cpp
+    src/astronomy/TargetVisibilityAnalyzer.cpp
+
     src/conjunction/RelativeMotionCalculator.cpp
     src/conjunction/ConjunctionDetector.cpp
     src/conjunction/ClosestApproachRefiner.cpp
@@ -99,20 +105,16 @@ target_link_libraries(orbit_core PUBLIC
 function(orbit_compiler_options target)
 
     if(MSVC)
-
         target_compile_options(${target} PRIVATE
             /W4
             /utf-8
         )
-
     else()
-
         target_compile_options(${target} PRIVATE
             -Wall
             -Wextra
             -Wpedantic
         )
-
     endif()
 
 endfunction()
@@ -221,6 +223,11 @@ orbit_executable(
     src/celestial_main.cpp
 )
 
+orbit_executable(
+    target_engine
+    src/target_main.cpp
+)
+
 # ====================================
 # Automated Tests
 # ====================================
@@ -229,10 +236,7 @@ enable_testing()
 
 function(orbit_test target source test_name)
 
-    orbit_executable(
-        ${target}
-        ${source}
-    )
+    orbit_executable(${target} ${source})
 
     add_test(
         NAME ${test_name}
@@ -362,6 +366,12 @@ orbit_test(
     CelestialCoordinateTransform_Verification
 )
 
+orbit_test(
+    target_test
+    tests/AstronomicalTargetTest.cpp
+    AstronomicalTarget_Verification
+)
+
 # ====================================
 # Test Timeouts
 # ====================================
@@ -386,5 +396,6 @@ set_tests_properties(
 
 set_tests_properties(
     CelestialCoordinateTransform_Verification
+    AstronomicalTarget_Verification
     PROPERTIES TIMEOUT 30
 )

@@ -1,0 +1,5 @@
+id,name,type,frame,ra_deg,dec_deg
+M31,Andromeda Galaxy,GALAXY,ICRS,10.6847,41.2690
+M42,Orion Nebula,NEBULA,ICRS,83.8221,-5.3911
+M45,Pleiades,OPEN_CLUSTER,ICRS,56.7500,24.1167
+M13,Hercules Globular Cluster,GLOBULAR_CLUSTER,ICRS,250.4235,36.4613

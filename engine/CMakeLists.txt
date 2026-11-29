@@ -2,7 +2,6 @@ cmake_minimum_required(VERSION 3.20)
 
 project(ORBIT_Lab VERSION 0.4.0 LANGUAGES CXX)
 
-# C++ Standard
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
@@ -73,6 +72,13 @@ add_library(orbit_core STATIC
     src/astronomy/ObservationSession.cpp
     src/astronomy/InterferenceIntervalMerger.cpp
     src/astronomy/ExposureInterferenceAnalyzer.cpp
+
+    # Step 36. Satellite Brightness Model
+    src/astronomy/SatellitePhotometricProperties.cpp
+    src/astronomy/SolarPhaseCalculator.cpp
+    src/astronomy/AtmosphericExtinctionCalculator.cpp
+    src/astronomy/SatelliteBrightnessCalculator.cpp
+    src/astronomy/BrightnessInterferenceAnalyzer.cpp
 
     src/conjunction/RelativeMotionCalculator.cpp
     src/conjunction/ConjunctionDetector.cpp
@@ -145,45 +151,28 @@ endfunction()
 # ====================================
 
 orbit_executable(orbit_engine src/main.cpp)
-
 orbit_executable(conjunction_engine src/conjunction_main.cpp)
-
 orbit_executable(tca_engine src/tca_main.cpp)
-
 orbit_executable(encounter_engine src/encounter_main.cpp)
-
 orbit_executable(all_pairs_engine src/all_pairs_main.cpp)
-
 orbit_executable(screening_engine src/screening_main.cpp)
-
 orbit_executable(benchmark_engine src/benchmark_main.cpp)
-
 orbit_executable(cache_engine src/cache_main.cpp)
-
 orbit_executable(cached_all_pairs_engine src/cached_all_pairs_main.cpp)
-
 orbit_executable(thread_pool_engine src/thread_pool_main.cpp)
-
 orbit_executable(parallel_all_pairs_engine src/parallel_all_pairs_main.cpp)
-
 orbit_executable(spatial_grid_engine src/spatial_grid_main.cpp)
-
 orbit_executable(spatial_hash_engine src/spatial_hash_main.cpp)
-
 orbit_executable(spatial_temporal_engine src/spatial_temporal_main.cpp)
-
 orbit_executable(performance_engine src/performance_main.cpp)
-
 orbit_executable(celestial_engine src/celestial_main.cpp)
-
 orbit_executable(target_engine src/target_main.cpp)
-
 orbit_executable(fov_engine src/fov_main.cpp)
-
 orbit_executable(crossing_engine src/crossing_main.cpp)
-
-# Step 35. Exposure Interference
 orbit_executable(exposure_engine src/exposure_main.cpp)
+
+# Step 36. Satellite Brightness Model
+orbit_executable(brightness_engine src/brightness_main.cpp)
 
 # ====================================
 # Automated Tests
@@ -339,11 +328,17 @@ orbit_test(
     FOVCrossing_Verification
 )
 
-# Step 35. Exposure Interference
 orbit_test(
     exposure_interference_test
     tests/ExposureInterferenceTest.cpp
     ExposureInterference_Verification
+)
+
+# Step 36. Satellite Brightness Model
+orbit_test(
+    satellite_brightness_test
+    tests/SatelliteBrightnessTest.cpp
+    SatelliteBrightness_Verification
 )
 
 # ====================================
@@ -378,5 +373,6 @@ set_tests_properties(
 set_tests_properties(
     FOVCrossing_Verification
     ExposureInterference_Verification
+    SatelliteBrightness_Verification
     PROPERTIES TIMEOUT 60
 )

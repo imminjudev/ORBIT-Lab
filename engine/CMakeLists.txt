@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.20)
 
-project(ORBIT_Lab VERSION 0.4.0 LANGUAGES CXX)
+project(ORBIT_Lab VERSION 0.5.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -293,5 +293,32 @@ set_tests_properties(
     ExposureInterference_Verification
     SatelliteBrightness_Verification
     ObservationOptimization_Verification
+    PROPERTIES TIMEOUT 60
+)
+
+# ====================================
+# Step 38. Astronomy Interference Report
+# ====================================
+
+target_sources(orbit_core PRIVATE
+    src/astronomy/AstronomySatelliteStatisticsCalculator.cpp
+    src/astronomy/AstronomyReportGenerator.cpp
+    src/astronomy/AstronomyCSVReportExporter.cpp
+    src/astronomy/AstronomyJSONReportExporter.cpp
+)
+
+orbit_executable(
+    astronomy_report_engine
+    src/astronomy_report_main.cpp
+)
+
+orbit_test(
+    astronomy_report_test
+    tests/AstronomyReportTest.cpp
+    AstronomyReport_Verification
+)
+
+set_tests_properties(
+    AstronomyReport_Verification
     PROPERTIES TIMEOUT 60
 )

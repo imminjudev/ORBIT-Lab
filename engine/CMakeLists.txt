@@ -67,6 +67,13 @@ add_library(orbit_core STATIC
     src/astronomy/PrecessionCalculator.cpp
     src/astronomy/TargetVisibilityAnalyzer.cpp
 
+    # Step 33. Telescope Field of View
+
+    src/astronomy/FieldOfView.cpp
+    src/astronomy/Telescope.cpp
+    src/astronomy/TelescopePointing.cpp
+    src/astronomy/FOVGeometry.cpp
+
     src/conjunction/RelativeMotionCalculator.cpp
     src/conjunction/ConjunctionDetector.cpp
     src/conjunction/ClosestApproachRefiner.cpp
@@ -228,6 +235,13 @@ orbit_executable(
     src/target_main.cpp
 )
 
+# Step 33. Telescope Field of View
+
+orbit_executable(
+    fov_engine
+    src/fov_main.cpp
+)
+
 # ====================================
 # Automated Tests
 # ====================================
@@ -372,6 +386,14 @@ orbit_test(
     AstronomicalTarget_Verification
 )
 
+# Step 33. Telescope Field of View
+
+orbit_test(
+    telescope_fov_test
+    tests/TelescopeFOVTest.cpp
+    TelescopeFOV_Verification
+)
+
 # ====================================
 # Test Timeouts
 # ====================================
@@ -397,5 +419,6 @@ set_tests_properties(
 set_tests_properties(
     CelestialCoordinateTransform_Verification
     AstronomicalTarget_Verification
+    TelescopeFOV_Verification
     PROPERTIES TIMEOUT 30
 )

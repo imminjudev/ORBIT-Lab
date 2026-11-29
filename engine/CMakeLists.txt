@@ -1,15 +1,8 @@
 cmake_minimum_required(VERSION 3.20)
 
-project(
-    ORBIT_Lab
-    VERSION 0.4.0
-    LANGUAGES CXX
-)
+project(ORBIT_Lab VERSION 0.4.0 LANGUAGES CXX)
 
-# ====================================
 # C++ Standard
-# ====================================
-
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
@@ -39,7 +32,6 @@ endif()
 # ====================================
 
 add_library(orbit_core STATIC
-
     src/core/Vector3.cpp
     src/core/TimeUtils.cpp
 
@@ -49,7 +41,6 @@ add_library(orbit_core STATIC
     src/satellite/OMMParser.cpp
 
     src/propagation/SGP4Propagator.cpp
-
     src/coordinates/CoordinateTransform.cpp
 
     src/observation/Observer.cpp
@@ -60,7 +51,6 @@ add_library(orbit_core STATIC
     src/astronomy/SolarPositionCalculator.cpp
     src/astronomy/EclipseCalculator.cpp
     src/astronomy/CelestialCoordinateTransform.cpp
-
     src/astronomy/AstronomicalTarget.cpp
     src/astronomy/TargetCatalog.cpp
     src/astronomy/TargetCatalogParser.cpp
@@ -68,17 +58,21 @@ add_library(orbit_core STATIC
     src/astronomy/TargetVisibilityAnalyzer.cpp
 
     # Step 33. Telescope Field of View
-
     src/astronomy/FieldOfView.cpp
     src/astronomy/Telescope.cpp
     src/astronomy/TelescopePointing.cpp
     src/astronomy/FOVGeometry.cpp
 
     # Step 34. Satellite FOV Crossing
-
     src/astronomy/SatelliteDirectionCalculator.cpp
     src/astronomy/FOVCrossingRefiner.cpp
     src/astronomy/FOVCrossingAnalyzer.cpp
+
+    # Step 35. Exposure Interference
+    src/astronomy/ExposureInterval.cpp
+    src/astronomy/ObservationSession.cpp
+    src/astronomy/InterferenceIntervalMerger.cpp
+    src/astronomy/ExposureInterferenceAnalyzer.cpp
 
     src/conjunction/RelativeMotionCalculator.cpp
     src/conjunction/ConjunctionDetector.cpp
@@ -116,7 +110,6 @@ target_link_libraries(orbit_core PUBLIC
 # ====================================
 
 function(orbit_compiler_options target)
-
     if(MSVC)
         target_compile_options(${target} PRIVATE
             /W4
@@ -129,7 +122,6 @@ function(orbit_compiler_options target)
             -Wpedantic
         )
     endif()
-
 endfunction()
 
 orbit_compiler_options(orbit_core)
@@ -139,100 +131,59 @@ orbit_compiler_options(orbit_core)
 # ====================================
 
 function(orbit_executable target source)
-
-    add_executable(${target}
-        ${source}
-    )
+    add_executable(${target} ${source})
 
     target_link_libraries(${target} PRIVATE
         orbit_core
     )
 
     orbit_compiler_options(${target})
-
 endfunction()
 
 # ====================================
 # Applications
 # ====================================
 
-orbit_executable(orbit_engine
-    src/main.cpp
-)
+orbit_executable(orbit_engine src/main.cpp)
 
-orbit_executable(conjunction_engine
-    src/conjunction_main.cpp
-)
+orbit_executable(conjunction_engine src/conjunction_main.cpp)
 
-orbit_executable(tca_engine
-    src/tca_main.cpp
-)
+orbit_executable(tca_engine src/tca_main.cpp)
 
-orbit_executable(encounter_engine
-    src/encounter_main.cpp
-)
+orbit_executable(encounter_engine src/encounter_main.cpp)
 
-orbit_executable(all_pairs_engine
-    src/all_pairs_main.cpp
-)
+orbit_executable(all_pairs_engine src/all_pairs_main.cpp)
 
-orbit_executable(screening_engine
-    src/screening_main.cpp
-)
+orbit_executable(screening_engine src/screening_main.cpp)
 
-orbit_executable(benchmark_engine
-    src/benchmark_main.cpp
-)
+orbit_executable(benchmark_engine src/benchmark_main.cpp)
 
-orbit_executable(cache_engine
-    src/cache_main.cpp
-)
+orbit_executable(cache_engine src/cache_main.cpp)
 
-orbit_executable(cached_all_pairs_engine
-    src/cached_all_pairs_main.cpp
-)
+orbit_executable(cached_all_pairs_engine src/cached_all_pairs_main.cpp)
 
-orbit_executable(thread_pool_engine
-    src/thread_pool_main.cpp
-)
+orbit_executable(thread_pool_engine src/thread_pool_main.cpp)
 
-orbit_executable(parallel_all_pairs_engine
-    src/parallel_all_pairs_main.cpp
-)
+orbit_executable(parallel_all_pairs_engine src/parallel_all_pairs_main.cpp)
 
-orbit_executable(spatial_grid_engine
-    src/spatial_grid_main.cpp
-)
+orbit_executable(spatial_grid_engine src/spatial_grid_main.cpp)
 
-orbit_executable(spatial_hash_engine
-    src/spatial_hash_main.cpp
-)
+orbit_executable(spatial_hash_engine src/spatial_hash_main.cpp)
 
-orbit_executable(spatial_temporal_engine
-    src/spatial_temporal_main.cpp
-)
+orbit_executable(spatial_temporal_engine src/spatial_temporal_main.cpp)
 
-orbit_executable(performance_engine
-    src/performance_main.cpp
-)
+orbit_executable(performance_engine src/performance_main.cpp)
 
-orbit_executable(celestial_engine
-    src/celestial_main.cpp
-)
+orbit_executable(celestial_engine src/celestial_main.cpp)
 
-orbit_executable(target_engine
-    src/target_main.cpp
-)
+orbit_executable(target_engine src/target_main.cpp)
 
-orbit_executable(fov_engine
-    src/fov_main.cpp
-)
+orbit_executable(fov_engine src/fov_main.cpp)
 
-# Step 34. Satellite FOV Crossing
+orbit_executable(crossing_engine src/crossing_main.cpp)
 
-orbit_executable(crossing_engine
-    src/crossing_main.cpp
-)
+# Step 35. Exposure Interference
+orbit_executable(exposure_engine src/exposure_main.cpp)
 
 # ====================================
 # Automated Tests
@@ -241,7 +192,6 @@ orbit_executable(crossing_engine
 enable_testing()
 
 function(orbit_test target source test_name)
-
     orbit_executable(${target} ${source})
 
     add_test(
@@ -255,7 +205,6 @@ function(orbit_test target source test_name)
         WORKING_DIRECTORY
         "${CMAKE_CURRENT_SOURCE_DIR}/.."
     )
-
 endfunction()
 
 orbit_test(
@@ -384,12 +333,17 @@ orbit_test(
     TelescopeFOV_Verification
 )
 
-# Step 34. Satellite FOV Crossing
-
 orbit_test(
     fov_crossing_test
     tests/FOVCrossingTest.cpp
     FOVCrossing_Verification
+)
+
+# Step 35. Exposure Interference
+orbit_test(
+    exposure_interference_test
+    tests/ExposureInterferenceTest.cpp
+    ExposureInterference_Verification
 )
 
 # ====================================
@@ -423,5 +377,6 @@ set_tests_properties(
 
 set_tests_properties(
     FOVCrossing_Verification
+    ExposureInterference_Verification
     PROPERTIES TIMEOUT 60
 )

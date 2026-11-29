@@ -74,6 +74,12 @@ add_library(orbit_core STATIC
     src/astronomy/TelescopePointing.cpp
     src/astronomy/FOVGeometry.cpp
 
+    # Step 34. Satellite FOV Crossing
+
+    src/astronomy/SatelliteDirectionCalculator.cpp
+    src/astronomy/FOVCrossingRefiner.cpp
+    src/astronomy/FOVCrossingAnalyzer.cpp
+
     src/conjunction/RelativeMotionCalculator.cpp
     src/conjunction/ConjunctionDetector.cpp
     src/conjunction/ClosestApproachRefiner.cpp
@@ -150,96 +156,82 @@ endfunction()
 # Applications
 # ====================================
 
-orbit_executable(
-    orbit_engine
+orbit_executable(orbit_engine
     src/main.cpp
 )
 
-orbit_executable(
-    conjunction_engine
+orbit_executable(conjunction_engine
     src/conjunction_main.cpp
 )
 
-orbit_executable(
-    tca_engine
+orbit_executable(tca_engine
     src/tca_main.cpp
 )
 
-orbit_executable(
-    encounter_engine
+orbit_executable(encounter_engine
     src/encounter_main.cpp
 )
 
-orbit_executable(
-    all_pairs_engine
+orbit_executable(all_pairs_engine
     src/all_pairs_main.cpp
 )
 
-orbit_executable(
-    screening_engine
+orbit_executable(screening_engine
     src/screening_main.cpp
 )
 
-orbit_executable(
-    benchmark_engine
+orbit_executable(benchmark_engine
     src/benchmark_main.cpp
 )
 
-orbit_executable(
-    cache_engine
+orbit_executable(cache_engine
     src/cache_main.cpp
 )
 
-orbit_executable(
-    cached_all_pairs_engine
+orbit_executable(cached_all_pairs_engine
     src/cached_all_pairs_main.cpp
 )
 
-orbit_executable(
-    thread_pool_engine
+orbit_executable(thread_pool_engine
     src/thread_pool_main.cpp
 )
 
-orbit_executable(
-    parallel_all_pairs_engine
+orbit_executable(parallel_all_pairs_engine
     src/parallel_all_pairs_main.cpp
 )
 
-orbit_executable(
-    spatial_grid_engine
+orbit_executable(spatial_grid_engine
     src/spatial_grid_main.cpp
 )
 
-orbit_executable(
-    spatial_hash_engine
+orbit_executable(spatial_hash_engine
     src/spatial_hash_main.cpp
 )
 
-orbit_executable(
-    spatial_temporal_engine
+orbit_executable(spatial_temporal_engine
     src/spatial_temporal_main.cpp
 )
 
-orbit_executable(
-    performance_engine
+orbit_executable(performance_engine
     src/performance_main.cpp
 )
 
-orbit_executable(
-    celestial_engine
+orbit_executable(celestial_engine
     src/celestial_main.cpp
 )
 
-orbit_executable(
-    target_engine
+orbit_executable(target_engine
     src/target_main.cpp
 )
 
-# Step 33. Telescope Field of View
-
-orbit_executable(
-    fov_engine
+orbit_executable(fov_engine
     src/fov_main.cpp
+)
+
+# Step 34. Satellite FOV Crossing
+
+orbit_executable(crossing_engine
+    src/crossing_main.cpp
 )
 
 # ====================================
@@ -386,12 +378,18 @@ orbit_test(
     AstronomicalTarget_Verification
 )
 
-# Step 33. Telescope Field of View
-
 orbit_test(
     telescope_fov_test
     tests/TelescopeFOVTest.cpp
     TelescopeFOV_Verification
+)
+
+# Step 34. Satellite FOV Crossing
+
+orbit_test(
+    fov_crossing_test
+    tests/FOVCrossingTest.cpp
+    FOVCrossing_Verification
 )
 
 # ====================================
@@ -421,4 +419,9 @@ set_tests_properties(
     AstronomicalTarget_Verification
     TelescopeFOV_Verification
     PROPERTIES TIMEOUT 30
+)
+
+set_tests_properties(
+    FOVCrossing_Verification
+    PROPERTIES TIMEOUT 60
 )

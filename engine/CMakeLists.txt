@@ -80,6 +80,13 @@ add_library(orbit_core STATIC
     src/astronomy/SatelliteBrightnessCalculator.cpp
     src/astronomy/BrightnessInterferenceAnalyzer.cpp
 
+    # Step 37. Observation Optimization
+    src/astronomy/ObservationOptimizationRequest.cpp
+    src/astronomy/ObservationVisibilityAnalyzer.cpp
+    src/astronomy/ObservationScheduleScorer.cpp
+    src/astronomy/ObservationOptimizationResult.cpp
+    src/astronomy/ObservationScheduleOptimizer.cpp
+
     src/conjunction/RelativeMotionCalculator.cpp
     src/conjunction/ConjunctionDetector.cpp
     src/conjunction/ClosestApproachRefiner.cpp
@@ -170,9 +177,10 @@ orbit_executable(target_engine src/target_main.cpp)
 orbit_executable(fov_engine src/fov_main.cpp)
 orbit_executable(crossing_engine src/crossing_main.cpp)
 orbit_executable(exposure_engine src/exposure_main.cpp)
-
-# Step 36. Satellite Brightness Model
 orbit_executable(brightness_engine src/brightness_main.cpp)
+
+# Step 37. Observation Optimization
+orbit_executable(optimization_engine src/optimization_main.cpp)
 
 # ====================================
 # Automated Tests
@@ -196,149 +204,59 @@ function(orbit_test target source test_name)
     )
 endfunction()
 
-orbit_test(
-    sgp4_test
-    tests/SGP4Test.cpp
-    SGP4_Verification
-)
+orbit_test(sgp4_test tests/SGP4Test.cpp SGP4_Verification)
 
-orbit_test(
-    eclipse_test
-    tests/EclipseTest.cpp
-    Eclipse_Verification
-)
+orbit_test(eclipse_test tests/EclipseTest.cpp Eclipse_Verification)
 
-orbit_test(
-    observation_planner_test
-    tests/ObservationPlannerTest.cpp
-    ObservationPlanner_Verification
-)
+orbit_test(observation_planner_test tests/ObservationPlannerTest.cpp ObservationPlanner_Verification)
 
-orbit_test(
-    relative_motion_test
-    tests/RelativeMotionTest.cpp
-    RelativeMotion_Verification
-)
+orbit_test(relative_motion_test tests/RelativeMotionTest.cpp RelativeMotion_Verification)
 
-orbit_test(
-    conjunction_detector_test
-    tests/ConjunctionDetectorTest.cpp
-    ConjunctionDetector_Verification
-)
+orbit_test(conjunction_detector_test tests/ConjunctionDetectorTest.cpp ConjunctionDetector_Verification)
 
-orbit_test(
-    closest_approach_test
-    tests/ClosestApproachTest.cpp
-    ClosestApproach_Verification
-)
+orbit_test(closest_approach_test tests/ClosestApproachTest.cpp ClosestApproach_Verification)
 
-orbit_test(
-    encounter_analyzer_test
-    tests/EncounterAnalyzerTest.cpp
-    EncounterAnalyzer_Verification
-)
+orbit_test(encounter_analyzer_test tests/EncounterAnalyzerTest.cpp EncounterAnalyzer_Verification)
 
-orbit_test(
-    all_pairs_analyzer_test
-    tests/AllPairsAnalyzerTest.cpp
-    AllPairsAnalyzer_Verification
-)
+orbit_test(all_pairs_analyzer_test tests/AllPairsAnalyzerTest.cpp AllPairsAnalyzer_Verification)
 
-orbit_test(
-    conjunction_risk_test
-    tests/ConjunctionRiskTest.cpp
-    ConjunctionRisk_Verification
-)
+orbit_test(conjunction_risk_test tests/ConjunctionRiskTest.cpp ConjunctionRisk_Verification)
 
-orbit_test(
-    conjunction_benchmark_test
-    tests/ConjunctionBenchmarkTest.cpp
-    ConjunctionBenchmark_Verification
-)
+orbit_test(conjunction_benchmark_test tests/ConjunctionBenchmarkTest.cpp ConjunctionBenchmark_Verification)
 
-orbit_test(
-    satellite_state_cache_test
-    tests/SatelliteStateCacheTest.cpp
-    SatelliteStateCache_Verification
-)
+orbit_test(satellite_state_cache_test tests/SatelliteStateCacheTest.cpp SatelliteStateCache_Verification)
 
-orbit_test(
-    cached_all_pairs_analyzer_test
-    tests/CachedAllPairsAnalyzerTest.cpp
-    CachedAllPairsAnalyzer_Verification
-)
+orbit_test(cached_all_pairs_analyzer_test tests/CachedAllPairsAnalyzerTest.cpp CachedAllPairsAnalyzer_Verification)
 
-orbit_test(
-    thread_pool_test
-    tests/ThreadPoolTest.cpp
-    ThreadPool_Verification
-)
+orbit_test(thread_pool_test tests/ThreadPoolTest.cpp ThreadPool_Verification)
 
-orbit_test(
-    parallel_all_pairs_analyzer_test
-    tests/ParallelAllPairsAnalyzerTest.cpp
-    ParallelAllPairsAnalyzer_Verification
-)
+orbit_test(parallel_all_pairs_analyzer_test tests/ParallelAllPairsAnalyzerTest.cpp ParallelAllPairsAnalyzer_Verification)
 
-orbit_test(
-    spatial_grid_test
-    tests/SpatialGrid3DTest.cpp
-    SpatialGrid3D_Verification
-)
+orbit_test(spatial_grid_test tests/SpatialGrid3DTest.cpp SpatialGrid3D_Verification)
 
-orbit_test(
-    spatial_hash_test
-    tests/SpatialHash3DTest.cpp
-    SpatialHash3D_Verification
-)
+orbit_test(spatial_hash_test tests/SpatialHash3DTest.cpp SpatialHash3D_Verification)
 
-orbit_test(
-    spatial_temporal_test
-    tests/SpatialTemporalAnalyzerTest.cpp
-    SpatialTemporalAnalyzer_Verification
-)
+orbit_test(spatial_temporal_test tests/SpatialTemporalAnalyzerTest.cpp SpatialTemporalAnalyzer_Verification)
 
-orbit_test(
-    performance_test
-    tests/PerformanceBenchmarkTest.cpp
-    PerformanceBenchmark_Verification
-)
+orbit_test(performance_test tests/PerformanceBenchmarkTest.cpp PerformanceBenchmark_Verification)
 
-orbit_test(
-    celestial_test
-    tests/CelestialCoordinateTransformTest.cpp
-    CelestialCoordinateTransform_Verification
-)
+orbit_test(celestial_test tests/CelestialCoordinateTransformTest.cpp CelestialCoordinateTransform_Verification)
 
-orbit_test(
-    target_test
-    tests/AstronomicalTargetTest.cpp
-    AstronomicalTarget_Verification
-)
+orbit_test(target_test tests/AstronomicalTargetTest.cpp AstronomicalTarget_Verification)
 
-orbit_test(
-    telescope_fov_test
-    tests/TelescopeFOVTest.cpp
-    TelescopeFOV_Verification
-)
+orbit_test(telescope_fov_test tests/TelescopeFOVTest.cpp TelescopeFOV_Verification)
 
-orbit_test(
-    fov_crossing_test
-    tests/FOVCrossingTest.cpp
-    FOVCrossing_Verification
-)
+orbit_test(fov_crossing_test tests/FOVCrossingTest.cpp FOVCrossing_Verification)
 
-orbit_test(
-    exposure_interference_test
-    tests/ExposureInterferenceTest.cpp
-    ExposureInterference_Verification
-)
+orbit_test(exposure_interference_test tests/ExposureInterferenceTest.cpp ExposureInterference_Verification)
 
-# Step 36. Satellite Brightness Model
+orbit_test(satellite_brightness_test tests/SatelliteBrightnessTest.cpp SatelliteBrightness_Verification)
+
+# Step 37. Observation Optimization
 orbit_test(
-    satellite_brightness_test
-    tests/SatelliteBrightnessTest.cpp
-    SatelliteBrightness_Verification
+    observation_optimization_test
+    tests/ObservationOptimizationTest.cpp
+    ObservationOptimization_Verification
 )
 
 # ====================================
@@ -374,5 +292,6 @@ set_tests_properties(
     FOVCrossing_Verification
     ExposureInterference_Verification
     SatelliteBrightness_Verification
+    ObservationOptimization_Verification
     PROPERTIES TIMEOUT 60
 )

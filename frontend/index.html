@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <meta
+        name="description"
+        content="위성 궤도 및 천문 관측 간섭 분석 연구 플랫폼"
+    >
+
+    <title>대시보드 | ORBIT-Lab</title>
+
+    <link rel="stylesheet" href="/css/common.css">
+    <link rel="stylesheet" href="/css/layout.css">
+
+    <script type="module" src="/js/main.js"></script>
+
+</head>
+
+<body>
+
+    <div class="app-shell">
+
+        <aside
+            id="app-sidebar"
+            class="sidebar"
+        ></aside>
+
+        <div class="workspace">
+
+            <header
+                id="app-header"
+                class="header"
+            ></header>
+
+            <main class="main-container">
+
+                <section class="hero">
+
+                    <p class="eyebrow">
+                        위성 궤도 및 천문 관측 연구
+                    </p>
+
+                    <h1>ORBIT-Lab</h1>
+
+                    <p class="hero-description">
+                        인공위성의 궤도 전파 및 충돌 위험을 분석하고,
+                        위성에 의한 천문 관측 간섭을 예측하여
+                        최적의 관측 일정을 제공하는
+                        연구용 시뮬레이션 플랫폼입니다.
+                    </p>
+
+                </section>
+
+                <section
+                    class="system-section"
+                    aria-labelledby="system-heading"
+                >
+
+                    <div class="section-heading">
+
+                        <h2 id="system-heading">
+                            시스템 정보
+                        </h2>
+
+                        <button
+                            id="refresh-button"
+                            type="button"
+                            class="button"
+                        >
+                            새로고침
+                        </button>
+
+                    </div>
+
+                    <div class="card-grid">
+
+                        <article class="card">
+
+                            <p class="card-label">
+                                애플리케이션
+                            </p>
+
+                            <p
+                                id="application-name"
+                                class="card-value"
+                            >
+                                --
+                            </p>
+
+                        </article>
+
+                        <article class="card">
+
+                            <p class="card-label">
+                                백엔드 버전
+                            </p>
+
+                            <p
+                                id="backend-version"
+                                class="card-value"
+                            >
+                                --
+                            </p>
+
+                        </article>
+
+                        <article class="card">
+
+                            <p class="card-label">
+                                서버 상태
+                            </p>
+
+                            <p
+                                id="backend-status"
+                                class="card-value"
+                            >
+                                --
+                            </p>
+
+                        </article>
+
+                        <article class="card">
+
+                            <p class="card-label">
+                                Java 버전
+                            </p>
+
+                            <p
+                                id="java-version"
+                                class="card-value"
+                            >
+                                --
+                            </p>
+
+                        </article>
+
+                    </div>
+
+                    <div class="system-meta">
+
+                        <p>
+                            서버 시간 (UTC):
+                            <span id="server-time">--</span>
+                        </p>
+
+                    </div>
+
+                    <p
+                        id="error-message"
+                        class="error-message"
+                        role="alert"
+                        hidden
+                    ></p>
+
+                </section>
+
+            </main>
+
+            <footer
+                id="app-footer"
+                class="footer"
+            ></footer>
+
+        </div>
+
+    </div>
+
+</body>
+
+</html>

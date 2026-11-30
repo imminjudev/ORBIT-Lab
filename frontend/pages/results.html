@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>ORBIT-Lab</title>
+
+    <link rel="stylesheet" href="/css/common.css">
+    <link rel="stylesheet" href="/css/layout.css">
+
+    <script type="module" src="/js/main.js"></script>
+
+</head>
+
+<body>
+
+    <div class="app-shell">
+
+        <aside
+            id="app-sidebar"
+            class="sidebar"
+        ></aside>
+
+        <div class="workspace">
+
+            <header
+                id="app-header"
+                class="header"
+            ></header>
+
+            <main class="main-container">
+
+                <section class="page-heading">
+
+                    <h1 id="page-title"></h1>
+
+                    <p id="page-description"></p>
+
+                </section>
+
+                <section class="empty-state">
+
+                    <div
+                        class="empty-state-symbol"
+                        aria-hidden="true"
+                    >
+                        +
+                    </div>
+
+                    <h2>
+                        기능 구현 예정
+                    </h2>
+
+                    <p>
+                        현재 해당 페이지의 기본 구조를 구성했습니다.
+                        데이터 조회 및 분석 기능은 이후 개발 단계에서
+                        추가될 예정입니다.
+                    </p>
+
+                    <a href="/" class="button">
+                        대시보드로 이동
+                    </a>
+
+                </section>
+
+                <p
+                    id="error-message"
+                    class="error-message"
+                    role="alert"
+                    hidden
+                ></p>
+
+            </main>
+
+            <footer
+                id="app-footer"
+                class="footer"
+            ></footer>
+
+        </div>
+
+    </div>
+
+</body>
+
+</html>

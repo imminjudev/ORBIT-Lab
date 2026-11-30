@@ -1,8 +1,15 @@
 import { CONFIG } from "./config.js";
 
+import { ApiError } from "./api/ApiError.js";
+
+import { systemApi } from "./api/orbitApi.js";
+
 import {
+
     initializeLayout,
+
     setConnectionStatus
+
 } from "./views/layoutView.js";
 
 
@@ -99,29 +106,70 @@ function translateStatus(status) {
 function renderSystemInfo(data) {
 
     setText(
+
         "application-name",
+
         data.applicationName
+
     );
 
     setText(
+
         "backend-version",
+
         data.backendVersion
+
     );
 
     setText(
+
         "backend-status",
+
         translateStatus(data.status)
+
     );
 
     setText(
+
         "java-version",
+
         data.javaVersion
+
     );
 
     setText(
+
         "server-time",
+
         data.timestamp
+
     );
+
+}
+
+
+// ============================================
+// Format API Error
+// ============================================
+
+function formatError(error) {
+
+    if (!(error instanceof ApiError)) {
+
+        return "시스템 정보를 불러오지 못했습니다.";
+
+    }
+
+    let message = error.message;
+
+    if (error.requestId) {
+
+        message +=
+            ` (요청 ID: ${error.requestId})`;
+
+    }
+
+    return message;
 
 }
 
@@ -147,57 +195,17 @@ async function loadSystemInfo() {
 
     clearError();
 
-    const controller =
-        new AbortController();
-
-    const timeout = setTimeout(
-
-        () => controller.abort(),
-
-        CONFIG.REQUEST_TIMEOUT_MS
-
-    );
-
     try {
 
-        const response = await fetch(
-
-            `${CONFIG.API_BASE_URL}/system/info`,
-
-            {
-
-                method: "GET",
-
-                headers: {
-
-                    "Accept": "application/json"
-
-                },
-
-                cache: "no-store",
-
-                signal: controller.signal
-
-            }
-
-        );
-
-        if (!response.ok) {
-
-            throw new Error(
-                `HTTP Error: ${response.status}`
-            );
-
-        }
-
-        const data = await response.json();
+        const data =
+            await systemApi.getInfo();
 
         renderSystemInfo(data);
 
         setConnectionStatus("online");
 
         console.info(
-            "[ORBIT-Lab] Backend connected."
+            "[ORBIT-Lab] 서버 연결 정상"
         );
 
     } catch (error) {
@@ -206,29 +214,31 @@ async function loadSystemInfo() {
 
         setConnectionStatus("offline");
 
-        if (error.name === "AbortError") {
-
-            showError(
-                "서버 응답 시간이 초과되었습니다."
-            );
-
-        } else {
-
-            showError(
-                "서버에 연결하지 못했습니다. "
-                + "Spring Boot 서버의 실행 상태를 확인해 주세요."
-            );
-
-        }
+        showError(
+            formatError(error)
+        );
 
         console.error(
-            "[ORBIT-Lab] Backend connection failed.",
-            error
+
+            "[ORBIT-Lab] 시스템 정보 조회 실패",
+
+            {
+
+                name: error.name,
+
+                message: error.message,
+
+                status: error.status,
+
+                code: error.code,
+
+                requestId: error.requestId
+
+            }
+
         );
 
     } finally {
-
-        clearTimeout(timeout);
 
         if (refreshButton) {
 
@@ -269,9 +279,7 @@ function initializeApplication() {
     loadSystemInfo();
 
     console.info(
-
         `[ORBIT-Lab] Frontend ${CONFIG.FRONTEND_VERSION}`
-
     );
 
 }

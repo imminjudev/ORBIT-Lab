@@ -49,3 +49,10 @@ logging:
     root: INFO
     com.orbitlab.backend: DEBUG
     org.hibernate.SQL: DEBUG
+
+orbitlab:
+  engine:
+    project-root: "${ORBITLAB_PROJECT_ROOT:..}"
+    executable: "${ORBITLAB_ENGINE_EXECUTABLE:engine/build/Release/astronomy_report_engine.exe}"
+    workspace: "${ORBITLAB_ENGINE_WORKSPACE:backend/target/engine-runs}"
+    timeout-seconds: 120

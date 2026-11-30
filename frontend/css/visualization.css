@@ -1,0 +1,211 @@
+/* ============================================
+   Visualization Layout
+   ============================================ */
+
+.visualization-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 280px;
+    align-items: start;
+    gap: 20px;
+}
+
+.globe-panel,
+.visualization-panel {
+    min-width: 0;
+
+    background-color: var(--color-surface);
+
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-medium);
+
+    overflow: hidden;
+}
+
+.globe-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 12px;
+    padding: 16px 20px;
+}
+
+.globe-header h2 {
+    font-size: 1rem;
+}
+
+
+/* ============================================
+   Cesium Container
+   ============================================ */
+
+#cesium-container {
+    position: relative;
+
+    width: 100%;
+    height: 580px;
+
+    background-color: #101827;
+}
+
+#cesium-container canvas {
+    outline: none;
+}
+
+
+/* ============================================
+   Playback Controls
+   ============================================ */
+
+.globe-controls {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+
+    gap: 10px;
+    padding: 16px;
+
+    border-top: 1px solid var(--color-border);
+}
+
+.globe-controls label {
+    margin-left: auto;
+
+    color: var(--color-text-secondary);
+    font-size: 0.8rem;
+}
+
+.globe-controls select {
+    padding: 8px;
+
+    color: var(--color-text);
+    background-color: var(--color-surface);
+
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-small);
+
+    font-size: 0.8rem;
+}
+
+.globe-time {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+
+    gap: 8px;
+    padding: 12px 16px;
+
+    background-color: var(--color-background);
+    border-top: 1px solid var(--color-border);
+
+    font-size: 0.8rem;
+}
+
+.globe-time span {
+    color: var(--color-text-secondary);
+}
+
+.globe-time strong {
+    font-family: Consolas, monospace;
+}
+
+
+/* ============================================
+   Visualization Sidebar
+   ============================================ */
+
+.visualization-sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.visualization-panel {
+    padding: 20px;
+}
+
+.visualization-panel h2 {
+    margin-bottom: 20px;
+
+    font-size: 1rem;
+}
+
+.visualization-panel .button {
+    width: 100%;
+    margin-top: 12px;
+
+    font-size: 0.8rem;
+}
+
+.visualization-details {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+
+    gap: 12px;
+
+    margin-top: 20px;
+    padding-top: 16px;
+
+    border-top: 1px solid var(--color-border);
+
+    font-size: 0.8rem;
+}
+
+.visualization-details dt {
+    color: var(--color-text-secondary);
+}
+
+.visualization-details dd {
+    text-align: right;
+
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+
+    overflow-wrap: anywhere;
+}
+
+.visualization-note {
+    margin-top: 20px;
+}
+
+#visualization-error {
+    margin-bottom: 20px;
+}
+
+
+/* ============================================
+   Responsive Layout
+   ============================================ */
+
+@media (max-width: 1200px) {
+
+    .visualization-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .visualization-sidebar {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+}
+
+@media (max-width: 700px) {
+
+    #cesium-container {
+        height: 420px;
+    }
+
+    .visualization-sidebar {
+        grid-template-columns: 1fr;
+    }
+
+    .globe-header {
+        flex-wrap: wrap;
+    }
+
+    .globe-controls label {
+        margin-left: 0;
+    }
+
+}

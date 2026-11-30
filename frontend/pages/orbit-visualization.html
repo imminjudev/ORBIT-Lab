@@ -2,20 +2,36 @@
 <html lang="ko">
 
 <head>
-
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <meta
-        name="viewport"
-        content="width=device-width, initial-scale=1.0"
+    <title>궤도 시각화 | ORBIT-Lab</title>
+
+    <link
+        rel="stylesheet"
+        href="https://cesium.com/downloads/cesiumjs/releases/1.124/Build/Cesium/Widgets/widgets.css"
     >
-
-    <title>ORBIT-Lab</title>
 
     <link rel="stylesheet" href="/css/common.css">
     <link rel="stylesheet" href="/css/layout.css">
+    <link rel="stylesheet" href="/css/management.css">
+    <link rel="stylesheet" href="/css/visualization.css">
+
+    <script>
+        window.CESIUM_BASE_URL =
+            "https://cesium.com/downloads/cesiumjs/releases/1.124/Build/Cesium/";
+    </script>
+
+    <script
+        src="https://cesium.com/downloads/cesiumjs/releases/1.124/Build/Cesium/Cesium.js"
+    ></script>
 
     <script type="module" src="/js/main.js"></script>
+
+    <script
+        type="module"
+        src="/js/controllers/orbitVisualizationController.js"
+    ></script>
 
 </head>
 
@@ -23,66 +39,263 @@
 
     <div class="app-shell">
 
-        <aside
-            id="app-sidebar"
-            class="sidebar"
-        ></aside>
+        <aside id="app-sidebar" class="sidebar"></aside>
 
         <div class="workspace">
 
-            <header
-                id="app-header"
-                class="header"
-            ></header>
+            <header id="app-header" class="header"></header>
 
             <main class="main-container">
 
                 <section class="page-heading">
-
                     <h1 id="page-title"></h1>
-
                     <p id="page-description"></p>
-
                 </section>
 
-                <section class="empty-state">
+                <section class="information-panel">
 
-                    <div
-                        class="empty-state-symbol"
-                        aria-hidden="true"
-                    >
-                        +
-                    </div>
-
-                    <h2>
-                        기능 구현 예정
-                    </h2>
+                    <h2>위성 궤도 시각화</h2>
 
                     <p>
-                        현재 해당 페이지의 기본 구조를 구성했습니다.
-                        데이터 조회 및 분석 기능은 이후 개발 단계에서
-                        추가될 예정입니다.
+                        지구를 기준으로 위성의 위치와 이동 경로를
+                        3차원 공간에 표시합니다.
+                        시간에 따른 위성의 움직임과 관측소의
+                        상대적인 위치를 확인할 수 있습니다.
                     </p>
 
-                    <a href="/" class="button">
-                        대시보드로 이동
-                    </a>
+                    <p>
+                        표시되는 궤적은 지구 고정 좌표계(ECEF)를
+                        기준으로 하며, 위성의 실제 관측 위치가 아닌
+                        궤도 전파 모델의 예측 결과입니다.
+                    </p>
 
                 </section>
 
                 <p
-                    id="error-message"
+                    id="visualization-error"
                     class="error-message"
                     role="alert"
                     hidden
                 ></p>
 
+                <div class="visualization-grid">
+
+                    <!-- 3D Globe -->
+
+                    <section class="globe-panel">
+
+                        <div class="globe-header">
+
+                            <h2>3D 지구 및 위성 궤적</h2>
+
+                            <button
+                                id="reset-camera"
+                                type="button"
+                                class="button button-secondary"
+                                disabled
+                            >
+                                시점 초기화
+                            </button>
+
+                        </div>
+
+                        <div id="cesium-container"></div>
+
+                        <div class="globe-controls">
+
+                            <button
+                                id="play-button"
+                                class="button"
+                                type="button"
+                                disabled
+                            >
+                                재생
+                            </button>
+
+                            <button
+                                id="pause-button"
+                                class="button button-secondary"
+                                type="button"
+                                disabled
+                            >
+                                일시정지
+                            </button>
+
+                            <button
+                                id="restart-button"
+                                class="button button-secondary"
+                                type="button"
+                                disabled
+                            >
+                                처음으로
+                            </button>
+
+                            <label for="playback-speed">재생 속도</label>
+
+                            <select id="playback-speed">
+                                <option value="1">1배</option>
+                                <option value="10">10배</option>
+                                <option value="60" selected>60배</option>
+                                <option value="120">120배</option>
+                                <option value="600">600배</option>
+                            </select>
+
+                        </div>
+
+                        <div class="globe-time">
+
+                            <span>시뮬레이션 시간 (UTC)</span>
+
+                            <strong id="simulation-time">--</strong>
+
+                        </div>
+
+                    </section>
+
+
+                    <!-- Visualization Controls -->
+
+                    <div class="visualization-sidebar">
+
+                        <section class="visualization-panel">
+
+                            <h2>관측소 선택</h2>
+
+                            <div class="form-field">
+
+                                <label for="station-select">등록된 관측소</label>
+
+                                <select id="station-select" disabled>
+
+                                    <option value="">
+                                        관측소를 불러오는 중입니다.
+                                    </option>
+
+                                </select>
+
+                            </div>
+
+                            <button
+                                id="focus-station"
+                                type="button"
+                                class="button"
+                                disabled
+                            >
+                                관측소 위치로 이동
+                            </button>
+
+                            <dl class="visualization-details">
+
+                                <dt>위도</dt>
+                                <dd id="station-latitude">--</dd>
+
+                                <dt>경도</dt>
+                                <dd id="station-longitude">--</dd>
+
+                                <dt>고도</dt>
+                                <dd id="station-altitude">--</dd>
+
+                            </dl>
+
+                        </section>
+
+                        <section class="visualization-panel">
+
+                            <h2>궤적 데이터</h2>
+
+                            <div class="form-field">
+
+                                <label for="trajectory-file">
+                                    궤적 JSON 파일
+                                </label>
+
+                                <input
+                                    id="trajectory-file"
+                                    type="file"
+                                    accept=".json,application/json"
+                                    disabled
+                                >
+
+                                <small>
+                                    ECEF 좌표와 UTC 시각이 포함된
+                                    궤적 데이터를 불러옵니다.
+                                </small>
+
+                            </div>
+
+                            <button
+                                id="clear-trajectory"
+                                type="button"
+                                class="button button-secondary"
+                                disabled
+                            >
+                                궤적 제거
+                            </button>
+
+                            <dl class="visualization-details">
+
+                                <dt>위성 이름</dt>
+                                <dd id="satellite-name">--</dd>
+
+                                <dt>NORAD ID</dt>
+                                <dd id="satellite-norad">--</dd>
+
+                                <dt>샘플 수</dt>
+                                <dd id="sample-count">--</dd>
+
+                                <dt>좌표계</dt>
+                                <dd id="reference-frame">--</dd>
+
+                                <dt>데이터 출처</dt>
+                                <dd id="trajectory-source">--</dd>
+
+                            </dl>
+
+                        </section>
+
+                        <section class="visualization-panel">
+
+                            <h2>현재 위성 위치</h2>
+
+                            <dl class="visualization-details">
+
+                                <dt>위도</dt>
+                                <dd id="satellite-latitude">--</dd>
+
+                                <dt>경도</dt>
+                                <dd id="satellite-longitude">--</dd>
+
+                                <dt>타원체 기준 고도</dt>
+                                <dd id="satellite-altitude">--</dd>
+
+                                <dt>ECEF X</dt>
+                                <dd id="position-x">--</dd>
+
+                                <dt>ECEF Y</dt>
+                                <dd id="position-y">--</dd>
+
+                                <dt>ECEF Z</dt>
+                                <dd id="position-z">--</dd>
+
+                            </dl>
+
+                        </section>
+
+                    </div>
+
+                </div>
+
+                <p class="management-note visualization-note">
+                    궤적의 샘플 사이 위치는 선형 보간으로 계산합니다.
+                    지구 이미지는 저해상도 시각화 자료이며,
+                    실제 관측 환경이나 정밀 지형을 표현하지 않습니다.
+                </p>
+
+                <p id="error-message" class="error-message" role="alert" hidden></p>
+
             </main>
 
-            <footer
-                id="app-footer"
-                class="footer"
-            ></footer>
+            <footer id="app-footer" class="footer"></footer>
 
         </div>
 

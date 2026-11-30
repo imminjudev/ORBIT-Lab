@@ -56,3 +56,7 @@ orbitlab:
     executable: "${ORBITLAB_ENGINE_EXECUTABLE:engine/build/Release/astronomy_report_engine.exe}"
     workspace: "${ORBITLAB_ENGINE_WORKSPACE:backend/target/engine-runs}"
     timeout-seconds: 120
+
+  jobs:
+    enabled: "${ORBITLAB_JOBS_ENABLED:false}"
+    poll-interval-ms: 1000

@@ -10,6 +10,10 @@ import {
     formatError
 } from "../views/managementView.js";
 
+import {
+    initializeTrajectoryRequest
+} from "./trajectoryRequestController.js";
+
 
 // ============================================
 // Application Components
@@ -353,6 +357,36 @@ function renderSatelliteState(state) {
 
 }
 
+// ============================================
+// Apply Trajectory
+// ============================================
+
+function applyTrajectory(data) {
+
+    const trajectory =
+        model.validateTrajectory(data);
+
+    globe.renderTrajectory(trajectory);
+
+    model.trajectory = trajectory;
+
+    globe.setSpeed(
+
+        Number(
+            element("playback-speed").value
+        )
+
+    );
+
+    renderTrajectoryInformation(trajectory);
+
+    renderSatelliteState(
+        globe.getCurrentState()
+    );
+
+    setTrajectoryControls(true);
+
+}
 
 // ============================================
 // Import Trajectory
@@ -379,23 +413,7 @@ async function importTrajectory() {
         const trajectory =
             await model.loadTrajectoryFile(file);
 
-        globe.renderTrajectory(trajectory);
-
-        globe.setSpeed(
-
-            Number(
-                element("playback-speed").value
-            )
-
-        );
-
-        renderTrajectoryInformation(trajectory);
-
-        renderSatelliteState(
-            globe.getCurrentState()
-        );
-
-        setTrajectoryControls(true);
+        applyTrajectory(trajectory);
 
         console.info(
 
@@ -418,7 +436,6 @@ async function importTrajectory() {
     }
 
 }
-
 
 // ============================================
 // Remove Trajectory
@@ -560,7 +577,17 @@ async function initialize() {
 
         element("trajectory-file").disabled = false;
 
-        await loadStations();
+        await Promise.all([
+
+            loadStations(),
+
+            initializeTrajectoryRequest({
+
+                applyTrajectory
+
+            })
+
+        ]);
 
         console.info(
 
@@ -577,6 +604,5 @@ async function initialize() {
     }
 
 }
-
 
 initialize();

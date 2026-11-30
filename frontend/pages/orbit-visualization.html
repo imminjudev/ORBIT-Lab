@@ -157,6 +157,143 @@
 
                     <div class="visualization-sidebar">
 
+                        <!-- Native Trajectory Generation -->
+
+                        <section class="visualization-panel">
+
+                            <h2>위성 궤도 전파</h2>
+
+                            <form id="trajectory-request-form">
+
+                                <div class="trajectory-form-fields">
+
+                                    <div class="form-field">
+
+                                        <label for="orbit-satellite-select">
+                                            위성 선택
+                                        </label>
+
+                                        <select
+                                            id="orbit-satellite-select"
+                                            required
+                                            disabled
+                                        >
+                                            <option value="">
+                                                위성을 불러오는 중입니다.
+                                            </option>
+                                        </select>
+
+                                    </div>
+
+                                    <div class="form-field">
+
+                                        <label for="orbit-element-select">
+                                            궤도 데이터 선택
+                                        </label>
+
+                                        <select
+                                            id="orbit-element-select"
+                                            required
+                                            disabled
+                                        >
+                                            <option value="">
+                                                위성을 먼저 선택하세요.
+                                            </option>
+                                        </select>
+
+                                        <small id="orbital-epoch-information">
+                                            선택한 궤도 데이터의 기준 시각이 표시됩니다.
+                                        </small>
+
+                                    </div>
+
+                                    <div class="form-field">
+
+                                        <label for="trajectory-start">
+                                            시작 시각 (UTC)
+                                        </label>
+
+                                        <input
+                                            id="trajectory-start"
+                                            type="text"
+                                            placeholder="2026-11-26T10:00:00Z"
+                                            required
+                                        >
+
+                                        <small>
+                                            궤도 데이터의 기준 시각을 참고하여 입력합니다.
+                                        </small>
+
+                                    </div>
+
+                                    <div class="form-field">
+
+                                        <label for="trajectory-duration">
+                                            시뮬레이션 시간 (초)
+                                        </label>
+
+                                        <select id="trajectory-duration">
+                                            <option value="1800">30분</option>
+                                            <option value="3600">1시간</option>
+                                            <option value="7200" selected>2시간</option>
+                                            <option value="21600">6시간</option>
+                                            <option value="43200">12시간</option>
+                                            <option value="86400">24시간</option>
+                                        </select>
+
+                                    </div>
+
+                                    <div class="form-field">
+
+                                        <label for="trajectory-step">
+                                            샘플 간격 (초)
+                                        </label>
+
+                                        <select id="trajectory-step">
+                                            <option value="1">1초</option>
+                                            <option value="5">5초</option>
+                                            <option value="10">10초</option>
+                                            <option value="30" selected>30초</option>
+                                            <option value="60">60초</option>
+                                        </select>
+
+                                        <small id="trajectory-sample-estimate">
+                                            --
+                                        </small>
+
+                                    </div>
+
+                                </div>
+
+                                <button
+                                    id="generate-trajectory"
+                                    type="submit"
+                                    class="button"
+                                    disabled
+                                >
+                                    궤도 전파 실행
+                                </button>
+
+                            </form>
+
+                            <p
+                                id="trajectory-request-message"
+                                class="feedback-message"
+                                role="status"
+                                hidden
+                            ></p>
+
+                            <p class="management-note">
+
+                                C++ SGP4 모델을 사용하여 위성 위치를 계산합니다.
+                                계산 범위는 궤도 데이터의 기준 시각 전후 30일 이내,
+                                최대 샘플 수는 10,000개입니다.
+                                기준 시각과 멀어질수록 예측의 신뢰도가 떨어질 수 있습니다.
+
+                            </p>
+
+                        </section>
+
                         <section class="visualization-panel">
 
                             <h2>관측소 선택</h2>

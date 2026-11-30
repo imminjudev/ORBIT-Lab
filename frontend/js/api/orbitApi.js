@@ -313,3 +313,23 @@ export const analysisApi = Object.freeze({
     }
 
 });
+
+// ============================================
+// Trajectory API
+// ============================================
+
+export const trajectoryApi = Object.freeze({
+
+    generate(query) {
+
+        return apiClient.get(
+
+            "/trajectory",
+
+            query
+
+        );
+
+    }
+
+});

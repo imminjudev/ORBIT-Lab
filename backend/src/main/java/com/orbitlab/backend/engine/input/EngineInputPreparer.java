@@ -561,4 +561,110 @@ public class EngineInputPreparer {
 
         return value;
     }
+
+    // ============================================
+// Step 58-B. Trajectory Input Preparation
+// ============================================
+
+public record TrajectoryInput(
+
+        com.orbitlab.backend.dto.response.OrbitalElementResponse element,
+
+        String orbitalData
+
+) {
+}
+
+
+@Transactional(readOnly = true)
+public TrajectoryInput prepareTrajectory(Long orbitalElementId) {
+
+    if (orbitalElementId == null || orbitalElementId <= 0) {
+
+        throw new InvalidRequestException(
+                "Invalid orbital element ID."
+        );
+    }
+
+    OrbitalElement element = orbitalRepository
+            .findById(orbitalElementId)
+            .orElseThrow(() ->
+                    new ResourceNotFoundException(
+                            "Orbital element not found."
+                    )
+            );
+
+    String orbitalData = switch (element.getOrbitFormat()) {
+
+        case OMM -> buildOmmData(List.of(element));
+
+        case TLE -> buildTleData(List.of(element));
+
+    };
+
+    // Check TLE metadata against the stored orbital values.
+
+    if (element.getOrbitFormat() == OrbitFormat.TLE) {
+
+        String line2 = orbitalData.lines()
+                .toList().get(2);
+
+        try {
+
+            double[] raw = {
+
+                    Double.parseDouble(line2.substring(8, 16).strip()),
+
+                    Double.parseDouble(line2.substring(17, 25).strip()),
+
+                    Double.parseDouble("0." + line2.substring(26, 33)),
+
+                    Double.parseDouble(line2.substring(34, 42).strip()),
+
+                    Double.parseDouble(line2.substring(43, 51).strip()),
+
+                    Double.parseDouble(line2.substring(52, 63).strip())
+
+            };
+
+            double[] stored = {
+
+                    element.getInclinationDeg(),
+
+                    element.getRaanDeg(),
+
+                    element.getEccentricity(),
+
+                    element.getArgumentOfPerigeeDeg(),
+
+                    element.getMeanAnomalyDeg(),
+
+                    element.getMeanMotionRevPerDay()
+
+            };
+
+            for (int i = 0; i < raw.length; i++) {
+
+                if (!Double.isFinite(raw[i])
+                        || raw[i] != stored[i]) {
+
+                    throw new InvalidRequestException(
+                            "TLE orbital values do not match stored values."
+                    );
+                }
+            }
+
+        } catch (NumberFormatException exception) {
+
+            throw new InvalidRequestException(
+                    "Invalid TLE orbital data."
+            );
+        }
+    }
+
+    return new TrajectoryInput(
+            mapper.toResponse(element),
+            orbitalData
+    );
+}
 }

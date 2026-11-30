@@ -209,3 +209,30 @@
     }
 
 }
+
+/* ============================================
+   Native Trajectory Request
+   ============================================ */
+
+.trajectory-form-fields {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+#trajectory-request-message {
+    white-space: pre-line;
+}
+
+#orbital-epoch-information {
+    overflow-wrap: anywhere;
+}
+
+.visualization-panel .management-note {
+    margin-top: 16px;
+    margin-bottom: 0;
+}
+
+#trajectory-sample-estimate {
+    font-variant-numeric: tabular-nums;
+}

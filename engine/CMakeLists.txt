@@ -322,3 +322,12 @@ set_tests_properties(
     AstronomyReport_Verification
     PROPERTIES TIMEOUT 60
 )
+
+# ====================================
+# Step 58-B. Satellite Trajectory Engine
+# ====================================
+
+orbit_executable(
+    trajectory_engine
+    src/trajectory_main.cpp
+)

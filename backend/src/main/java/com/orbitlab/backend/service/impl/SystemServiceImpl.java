@@ -17,7 +17,7 @@ public class SystemServiceImpl implements SystemService {
 
                 "ORBIT-Lab",
 
-                "0.6.0-SNAPSHOT",
+                "0.6.0",
 
                 "RUNNING",
 

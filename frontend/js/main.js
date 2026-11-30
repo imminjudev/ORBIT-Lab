@@ -5,12 +5,22 @@ import { ApiError } from "./api/ApiError.js";
 import { systemApi } from "./api/orbitApi.js";
 
 import {
-
     initializeLayout,
-
     setConnectionStatus
-
 } from "./views/layoutView.js";
+
+import {
+    DashboardController
+} from "./controllers/dashboardController.js";
+
+
+// ============================================
+// Application State
+// ============================================
+
+let dashboardController = null;
+
+let refreshing = false;
 
 
 // ============================================
@@ -39,9 +49,7 @@ function setText(id, value) {
 function showError(message) {
 
     const element =
-        document.getElementById(
-            "error-message"
-        );
+        document.getElementById("error-message");
 
     if (element) {
 
@@ -57,9 +65,7 @@ function showError(message) {
 function clearError() {
 
     const element =
-        document.getElementById(
-            "error-message"
-        );
+        document.getElementById("error-message");
 
     if (element) {
 
@@ -68,6 +74,28 @@ function clearError() {
         element.hidden = true;
 
     }
+
+}
+
+
+function formatError(error) {
+
+    if (!(error instanceof ApiError)) {
+
+        return "시스템 정보를 불러오지 못했습니다.";
+
+    }
+
+    let message = error.message;
+
+    if (error.requestId) {
+
+        message +=
+            ` (요청 ID: ${error.requestId})`;
+
+    }
+
+    return message;
 
 }
 
@@ -106,70 +134,29 @@ function translateStatus(status) {
 function renderSystemInfo(data) {
 
     setText(
-
         "application-name",
-
         data.applicationName
-
     );
 
     setText(
-
         "backend-version",
-
         data.backendVersion
-
     );
 
     setText(
-
         "backend-status",
-
         translateStatus(data.status)
-
     );
 
     setText(
-
         "java-version",
-
         data.javaVersion
-
     );
 
     setText(
-
         "server-time",
-
         data.timestamp
-
     );
-
-}
-
-
-// ============================================
-// Format API Error
-// ============================================
-
-function formatError(error) {
-
-    if (!(error instanceof ApiError)) {
-
-        return "시스템 정보를 불러오지 못했습니다.";
-
-    }
-
-    let message = error.message;
-
-    if (error.requestId) {
-
-        message +=
-            ` (요청 ID: ${error.requestId})`;
-
-    }
-
-    return message;
 
 }
 
@@ -179,17 +166,6 @@ function formatError(error) {
 // ============================================
 
 async function loadSystemInfo() {
-
-    const refreshButton =
-        document.getElementById(
-            "refresh-button"
-        );
-
-    if (refreshButton) {
-
-        refreshButton.disabled = true;
-
-    }
 
     setConnectionStatus("connecting");
 
@@ -222,23 +198,61 @@ async function loadSystemInfo() {
 
             "[ORBIT-Lab] 시스템 정보 조회 실패",
 
-            {
-
-                name: error.name,
-
-                message: error.message,
-
-                status: error.status,
-
-                code: error.code,
-
-                requestId: error.requestId
-
-            }
+            error
 
         );
 
+    }
+
+}
+
+
+// ============================================
+// Refresh Application
+// ============================================
+
+async function refreshApplication() {
+
+    if (refreshing) {
+
+        return;
+
+    }
+
+    refreshing = true;
+
+    const refreshButton =
+        document.getElementById("refresh-button");
+
+    if (refreshButton) {
+
+        refreshButton.disabled = true;
+
+    }
+
+    try {
+
+        const tasks = [
+
+            loadSystemInfo()
+
+        ];
+
+        if (dashboardController) {
+
+            tasks.push(
+
+                dashboardController.refresh()
+
+            );
+
+        }
+
+        await Promise.allSettled(tasks);
+
     } finally {
+
+        refreshing = false;
 
         if (refreshButton) {
 
@@ -259,10 +273,18 @@ function initializeApplication() {
 
     initializeLayout();
 
+    const dashboard =
+        document.getElementById("dashboard");
+
+    if (dashboard) {
+
+        dashboardController =
+            new DashboardController();
+
+    }
+
     const refreshButton =
-        document.getElementById(
-            "refresh-button"
-        );
+        document.getElementById("refresh-button");
 
     if (refreshButton) {
 
@@ -270,16 +292,18 @@ function initializeApplication() {
 
             "click",
 
-            loadSystemInfo
+            refreshApplication
 
         );
 
     }
 
-    loadSystemInfo();
+    refreshApplication();
 
     console.info(
+
         `[ORBIT-Lab] Frontend ${CONFIG.FRONTEND_VERSION}`
+
     );
 
 }

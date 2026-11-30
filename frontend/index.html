@@ -2,13 +2,8 @@
 <html lang="ko">
 
 <head>
-
     <meta charset="UTF-8">
-
-    <meta
-        name="viewport"
-        content="width=device-width, initial-scale=1.0"
-    >
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <meta
         name="description"
@@ -19,138 +14,401 @@
 
     <link rel="stylesheet" href="/css/common.css">
     <link rel="stylesheet" href="/css/layout.css">
+    <link rel="stylesheet" href="/css/dashboard.css">
 
     <script type="module" src="/js/main.js"></script>
-
 </head>
 
 <body>
 
     <div class="app-shell">
 
-        <aside
-            id="app-sidebar"
-            class="sidebar"
-        ></aside>
+        <aside id="app-sidebar" class="sidebar"></aside>
 
         <div class="workspace">
 
-            <header
-                id="app-header"
-                class="header"
-            ></header>
+            <header id="app-header" class="header"></header>
 
-            <main class="main-container">
+            <main id="dashboard" class="main-container">
 
-                <section class="hero">
+                <!-- Dashboard Heading -->
 
-                    <p class="eyebrow">
-                        위성 궤도 및 천문 관측 연구
-                    </p>
+                <section class="dashboard-heading">
 
-                    <h1>ORBIT-Lab</h1>
+                    <div>
+                        <p class="eyebrow">
+                            위성 궤도 및 천문 관측 연구
+                        </p>
 
-                    <p class="hero-description">
-                        인공위성의 궤도 전파 및 충돌 위험을 분석하고,
-                        위성에 의한 천문 관측 간섭을 예측하여
-                        최적의 관측 일정을 제공하는
-                        연구용 시뮬레이션 플랫폼입니다.
-                    </p>
+                        <h1>연구 현황</h1>
+
+                        <p class="dashboard-description">
+                            위성 궤도 전파, 충돌 위험 분석 및 천문 관측
+                            일정 최적화를 위한 연구용 플랫폼입니다.
+                            등록된 데이터와 분석 작업 현황을 확인할 수 있습니다.
+                        </p>
+                    </div>
+
+                    <button
+                        id="refresh-button"
+                        class="button"
+                        type="button"
+                    >
+                        새로고침
+                    </button>
 
                 </section>
 
-                <section
-                    class="system-section"
-                    aria-labelledby="system-heading"
+                <p
+                    id="dashboard-error"
+                    class="error-message"
+                    role="alert"
+                    hidden
+                ></p>
+
+                <p
+                    id="dashboard-updated"
+                    class="updated-time"
+                    role="status"
                 >
+                    데이터를 불러오는 중입니다.
+                </p>
+
+
+                <!-- Resource Statistics -->
+
+                <section class="dashboard-section">
 
                     <div class="section-heading">
+                        <h2>등록 데이터 현황</h2>
+                    </div>
 
-                        <h2 id="system-heading">
-                            시스템 정보
-                        </h2>
+                    <div class="card-grid">
 
-                        <button
-                            id="refresh-button"
-                            type="button"
-                            class="button"
-                        >
-                            새로고침
-                        </button>
+                        <article class="card metric-card">
 
+                            <p class="card-label">등록 위성</p>
+                            <p id="satellite-count" class="metric-value">--</p>
+
+                            <p class="metric-description">
+                                NORAD 식별 번호 기반 위성
+                            </p>
+
+                            <a class="metric-link" href="/pages/satellites.html">
+                                위성 관리 &rarr;
+                            </a>
+
+                        </article>
+
+                        <article class="card metric-card">
+
+                            <p class="card-label">궤도 데이터</p>
+                            <p id="orbital-count" class="metric-value">--</p>
+
+                            <p class="metric-description">
+                                TLE 및 OMM 궤도 요소
+                            </p>
+
+                            <a class="metric-link" href="/pages/orbital-elements.html">
+                                궤도 데이터 &rarr;
+                            </a>
+
+                        </article>
+
+                        <article class="card metric-card">
+
+                            <p class="card-label">등록 천체</p>
+                            <p id="target-count" class="metric-value">--</p>
+
+                            <p class="metric-description">
+                                천문 관측 대상 데이터
+                            </p>
+
+                            <a class="metric-link" href="/pages/astronomical-targets.html">
+                                천체 관리 &rarr;
+                            </a>
+
+                        </article>
+
+                        <article class="card metric-card">
+
+                            <p class="card-label">등록 관측소</p>
+                            <p id="station-count" class="metric-value">--</p>
+
+                            <p class="metric-description">
+                                관측 위치 및 좌표 정보
+                            </p>
+
+                            <a class="metric-link" href="/pages/observation-stations.html">
+                                관측소 관리 &rarr;
+                            </a>
+
+                        </article>
+
+                    </div>
+
+                </section>
+
+
+                <!-- Job Statistics -->
+
+                <section class="dashboard-section">
+
+                    <div class="section-heading">
+                        <h2>분석 작업 현황</h2>
+
+                        <a class="section-link" href="/pages/jobs.html">
+                            전체 작업 보기 &rarr;
+                        </a>
+                    </div>
+
+                    <article class="card">
+
+                        <div class="job-total">
+
+                            <p class="card-label">
+                                전체 분석 작업
+                            </p>
+
+                            <p id="job-total" class="metric-value">
+                                --
+                            </p>
+
+                        </div>
+
+                        <div class="job-stat-grid">
+
+                            <div class="job-stat">
+                                <span>대기 중</span>
+                                <strong id="pending-count">--</strong>
+                            </div>
+
+                            <div class="job-stat">
+                                <span>실행 중</span>
+                                <strong id="running-count">--</strong>
+                            </div>
+
+                            <div class="job-stat">
+                                <span>완료</span>
+                                <strong id="completed-count">--</strong>
+                            </div>
+
+                            <div class="job-stat">
+                                <span>실패</span>
+                                <strong id="failed-count">--</strong>
+                            </div>
+
+                            <div class="job-stat">
+                                <span>취소</span>
+                                <strong id="cancelled-count">--</strong>
+                            </div>
+
+                        </div>
+
+                        <p class="dashboard-note">
+                            완료된 작업에는 최적의 관측 일정을 찾지 못한
+                            정상 종료 작업도 포함됩니다.
+                        </p>
+
+                    </article>
+
+                </section>
+
+
+                <!-- Latest Analysis Result -->
+
+                <section class="dashboard-section">
+
+                    <div class="section-heading">
+                        <h2>최근 천문 관측 분석 결과</h2>
+
+                        <a class="section-link" href="/pages/results.html">
+                            전체 결과 보기 &rarr;
+                        </a>
+                    </div>
+
+                    <article class="card">
+
+                        <p id="result-empty" class="dashboard-note">
+                            분석 결과를 불러오는 중입니다.
+                        </p>
+
+                        <div id="latest-result" hidden>
+
+                            <div class="result-heading">
+
+                                <div>
+                                    <h3 id="result-target">--</h3>
+                                    <p id="result-created" class="muted-text">--</p>
+                                </div>
+
+                                <span id="result-solution" class="status-tag">
+                                    --
+                                </span>
+
+                            </div>
+
+                            <div class="result-metric-grid">
+
+                                <div class="result-metric">
+                                    <p>기하학적 간섭 감소율</p>
+                                    <strong id="geometric-reduction">--</strong>
+                                </div>
+
+                                <div class="result-metric">
+                                    <p>목적함수 개선율</p>
+                                    <strong id="objective-improvement">--</strong>
+                                </div>
+
+                                <div class="result-metric">
+                                    <p>추천 관측 지연</p>
+                                    <strong id="recommended-delay">--</strong>
+                                </div>
+
+                                <div class="result-metric">
+                                    <p>C++ 내부 분석 시간</p>
+                                    <strong id="engine-time">--</strong>
+                                </div>
+
+                            </div>
+
+                            <div class="comparison-section">
+
+                                <h4>관측 시간 중 기하학적 간섭 비율</h4>
+
+                                <div class="comparison-row">
+
+                                    <span>최적화 전</span>
+
+                                    <div class="comparison-track">
+                                        <div
+                                            id="baseline-bar"
+                                            class="comparison-bar baseline-bar"
+                                        ></div>
+                                    </div>
+
+                                    <strong id="baseline-percentage">--</strong>
+
+                                </div>
+
+                                <div class="comparison-row">
+
+                                    <span>최적화 후</span>
+
+                                    <div class="comparison-track">
+                                        <div
+                                            id="recommended-bar"
+                                            class="comparison-bar"
+                                        ></div>
+                                    </div>
+
+                                    <strong id="recommended-percentage">--</strong>
+
+                                </div>
+
+                            </div>
+
+                            <p id="result-explanation" class="dashboard-note"></p>
+
+                            <p
+                                id="result-warning"
+                                class="dashboard-note"
+                                hidden
+                            >
+                                이 분석에는 좌표 변환 근사 및 시간 간격 기반
+                                샘플링 등의 품질 경고가 포함되어 있습니다.
+                                예측된 간섭은 실제 천문 이미지의 손상률을
+                                의미하지 않습니다.
+                            </p>
+
+                        </div>
+
+                    </article>
+
+                </section>
+
+
+                <!-- Recent Jobs -->
+
+                <section class="dashboard-section">
+
+                    <div class="section-heading">
+                        <h2>최근 분석 작업</h2>
+
+                        <a class="section-link" href="/pages/jobs.html">
+                            전체 작업 보기 &rarr;
+                        </a>
+                    </div>
+
+                    <div class="table-panel">
+
+                        <div class="table-scroll">
+
+                            <table class="dashboard-table">
+
+                                <thead>
+                                    <tr>
+                                        <th>작업 ID</th>
+                                        <th>분석 유형</th>
+                                        <th>상태</th>
+                                        <th>요청 시간 (UTC)</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody id="recent-jobs-body">
+                                    <tr>
+                                        <td colspan="4">
+                                            데이터를 불러오는 중입니다.
+                                        </td>
+                                    </tr>
+                                </tbody>
+
+                            </table>
+
+                        </div>
+
+                    </div>
+
+                </section>
+
+
+                <!-- System Information -->
+
+                <section class="dashboard-section">
+
+                    <div class="section-heading">
+                        <h2>시스템 정보</h2>
                     </div>
 
                     <div class="card-grid">
 
                         <article class="card">
-
-                            <p class="card-label">
-                                애플리케이션
-                            </p>
-
-                            <p
-                                id="application-name"
-                                class="card-value"
-                            >
-                                --
-                            </p>
-
+                            <p class="card-label">애플리케이션</p>
+                            <p id="application-name" class="card-value">--</p>
                         </article>
 
                         <article class="card">
-
-                            <p class="card-label">
-                                백엔드 버전
-                            </p>
-
-                            <p
-                                id="backend-version"
-                                class="card-value"
-                            >
-                                --
-                            </p>
-
+                            <p class="card-label">백엔드 버전</p>
+                            <p id="backend-version" class="card-value">--</p>
                         </article>
 
                         <article class="card">
-
-                            <p class="card-label">
-                                서버 상태
-                            </p>
-
-                            <p
-                                id="backend-status"
-                                class="card-value"
-                            >
-                                --
-                            </p>
-
+                            <p class="card-label">서버 상태</p>
+                            <p id="backend-status" class="card-value">--</p>
                         </article>
 
                         <article class="card">
-
-                            <p class="card-label">
-                                Java 버전
-                            </p>
-
-                            <p
-                                id="java-version"
-                                class="card-value"
-                            >
-                                --
-                            </p>
-
+                            <p class="card-label">Java 버전</p>
+                            <p id="java-version" class="card-value">--</p>
                         </article>
 
                     </div>
 
                     <div class="system-meta">
-
                         <p>
                             서버 시간 (UTC):
                             <span id="server-time">--</span>
                         </p>
-
                     </div>
 
                     <p
@@ -164,10 +422,7 @@
 
             </main>
 
-            <footer
-                id="app-footer"
-                class="footer"
-            ></footer>
+            <footer id="app-footer" class="footer"></footer>
 
         </div>
 

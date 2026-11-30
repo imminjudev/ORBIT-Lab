@@ -1,0 +1,434 @@
+/* ============================================
+   Dashboard Heading
+   ============================================ */
+
+.dashboard-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+
+    gap: 24px;
+    margin-bottom: 16px;
+}
+
+.dashboard-heading h1 {
+    font-size: 2rem;
+    letter-spacing: -0.5px;
+}
+
+.dashboard-heading .button {
+    flex-shrink: 0;
+}
+
+.dashboard-description {
+    max-width: 760px;
+    margin-top: 12px;
+
+    color: var(--color-text-secondary);
+    font-size: 0.9rem;
+    line-height: 1.9;
+
+    word-break: keep-all;
+}
+
+.updated-time {
+    margin-bottom: 32px;
+
+    color: var(--color-text-secondary);
+    font-size: 0.75rem;
+}
+
+
+/* ============================================
+   Dashboard Section
+   ============================================ */
+
+.dashboard-section {
+    margin-bottom: 36px;
+}
+
+.dashboard-section .section-heading {
+    margin-bottom: 16px;
+}
+
+.section-link {
+    color: var(--color-primary);
+    font-size: 0.8rem;
+    font-weight: 500;
+}
+
+.section-link:hover,
+.metric-link:hover {
+    text-decoration: underline;
+}
+
+
+/* ============================================
+   Resource Metrics
+   ============================================ */
+
+.metric-card {
+    display: flex;
+    flex-direction: column;
+}
+
+.metric-value {
+    font-size: 2rem;
+    font-weight: 650;
+    letter-spacing: -0.5px;
+
+    font-variant-numeric: tabular-nums;
+}
+
+.metric-description {
+    flex: 1;
+
+    margin-top: 6px;
+    margin-bottom: 20px;
+
+    color: var(--color-text-secondary);
+    font-size: 0.75rem;
+}
+
+.metric-link {
+    font-size: 0.8rem;
+    font-weight: 500;
+}
+
+
+/* ============================================
+   Job Statistics
+   ============================================ */
+
+.job-total {
+    margin-bottom: 24px;
+}
+
+.job-stat-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-small);
+}
+
+.job-stat {
+    display: flex;
+    flex-direction: column;
+
+    gap: 8px;
+    padding: 20px;
+
+    border-right: 1px solid var(--color-border);
+}
+
+.job-stat:last-child {
+    border-right: none;
+}
+
+.job-stat span {
+    color: var(--color-text-secondary);
+    font-size: 0.8rem;
+}
+
+.job-stat strong {
+    font-size: 1.6rem;
+    font-variant-numeric: tabular-nums;
+}
+
+#completed-count {
+    color: var(--color-primary);
+}
+
+
+/* ============================================
+   Analysis Result
+   ============================================ */
+
+.result-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.result-heading h3 {
+    font-size: 1.2rem;
+    overflow-wrap: anywhere;
+}
+
+.muted-text {
+    color: var(--color-text-secondary);
+    font-size: 0.8rem;
+}
+
+.result-metric-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+
+    gap: 12px;
+}
+
+.result-metric {
+    padding: 20px;
+
+    background-color: var(--color-background);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-small);
+}
+
+.result-metric p {
+    margin-bottom: 10px;
+
+    color: var(--color-text-secondary);
+    font-size: 0.75rem;
+}
+
+.result-metric strong {
+    font-size: 1.5rem;
+    font-weight: 650;
+
+    font-variant-numeric: tabular-nums;
+}
+
+#geometric-reduction {
+    color: var(--color-primary);
+}
+
+
+/* ============================================
+   Comparison Bars
+   ============================================ */
+
+.comparison-section {
+    margin-top: 28px;
+}
+
+.comparison-section h4 {
+    margin-bottom: 20px;
+    font-size: 0.9rem;
+}
+
+.comparison-row {
+    display: grid;
+    grid-template-columns: 80px minmax(0, 1fr) 80px;
+    align-items: center;
+
+    gap: 16px;
+    margin-bottom: 16px;
+
+    font-size: 0.8rem;
+}
+
+.comparison-track {
+    height: 12px;
+
+    overflow: hidden;
+
+    background-color: var(--color-border);
+    border-radius: 4px;
+}
+
+.comparison-bar {
+    width: 0;
+    height: 100%;
+
+    background-color: var(--color-primary);
+    border-radius: 4px;
+
+    transition: width 250ms ease;
+}
+
+.baseline-bar {
+    background-color: #94a3b8;
+}
+
+.comparison-row strong {
+    text-align: right;
+}
+
+
+/* ============================================
+   Research Notes
+   ============================================ */
+
+.dashboard-note {
+    margin-top: 20px;
+    padding: 12px 16px;
+
+    color: var(--color-text-secondary);
+    background-color: var(--color-background);
+
+    border-left: 3px solid var(--color-border);
+
+    font-size: 0.8rem;
+    line-height: 1.8;
+
+    word-break: keep-all;
+}
+
+
+/* ============================================
+   Status Label
+   ============================================ */
+
+.status-tag {
+    display: inline-block;
+
+    padding: 4px 10px;
+
+    color: var(--color-text-secondary);
+    background-color: var(--color-surface-hover);
+
+    border-radius: var(--radius-small);
+
+    font-size: 0.75rem;
+    font-weight: 500;
+
+    white-space: nowrap;
+}
+
+.status-tag.completed {
+    color: var(--color-primary);
+    background-color: var(--color-primary-light);
+}
+
+.status-tag.running {
+    color: var(--color-primary);
+    border: 1px solid var(--color-primary);
+}
+
+.status-tag.failed {
+    color: var(--color-text);
+    border: 1px solid var(--color-text-secondary);
+}
+
+
+/* ============================================
+   Recent Jobs Table
+   ============================================ */
+
+.table-panel {
+    background-color: var(--color-surface);
+
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-medium);
+
+    overflow: hidden;
+}
+
+.table-scroll {
+    overflow-x: auto;
+}
+
+.dashboard-table {
+    width: 100%;
+    min-width: 620px;
+
+    border-collapse: collapse;
+
+    text-align: left;
+    font-size: 0.85rem;
+}
+
+.dashboard-table th {
+    padding: 16px 20px;
+
+    color: var(--color-text-secondary);
+    background-color: var(--color-background);
+
+    font-size: 0.75rem;
+    font-weight: 600;
+
+    white-space: nowrap;
+}
+
+.dashboard-table td {
+    padding: 16px 20px;
+
+    border-top: 1px solid var(--color-border);
+}
+
+.dashboard-table tbody tr:hover {
+    background-color: var(--color-background);
+}
+
+.job-id {
+    font-family: Consolas, monospace;
+    font-size: 0.8rem;
+}
+
+.empty-table-message {
+    color: var(--color-text-secondary);
+    text-align: center;
+}
+
+
+/* ============================================
+   Responsive Layout
+   ============================================ */
+
+@media (max-width: 1200px) {
+
+    .result-metric-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .job-stat {
+        padding: 12px;
+    }
+
+}
+
+@media (max-width: 700px) {
+
+    .dashboard-heading {
+        flex-direction: column;
+        gap: 16px;
+    }
+
+    .dashboard-heading h1 {
+        font-size: 1.6rem;
+    }
+
+    .job-stat-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .job-stat {
+        border: none;
+        border-bottom: 1px solid var(--color-border);
+    }
+
+    .job-stat:last-child {
+        border-bottom: none;
+    }
+
+    .result-heading {
+        flex-direction: column;
+    }
+
+    .result-metric {
+        padding: 16px;
+    }
+
+    .result-metric strong {
+        font-size: 1.2rem;
+    }
+
+    .comparison-row {
+        grid-template-columns: 64px minmax(0, 1fr) 64px;
+        gap: 8px;
+    }
+
+}
+
+@media (max-width: 420px) {
+
+    .result-metric-grid {
+        grid-template-columns: 1fr;
+    }
+
+}

@@ -45,11 +45,15 @@ management:
       show-details: never
 
 logging:
+  pattern:
+    level: "%5p [requestId:%X{requestId:-none}]"
+
   level:
     root: INFO
     com.orbitlab.backend: DEBUG
-    org.hibernate.SQL: DEBUG
-
+    org.hibernate.SQL: WARN
+    org.hibernate.orm.jdbc.bind: OFF
+    
 orbitlab:
   engine:
     project-root: "${ORBITLAB_PROJECT_ROOT:..}"

@@ -2,71 +2,267 @@
 <html lang="ko">
 
 <head>
-
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <meta
-        name="viewport"
-        content="width=device-width, initial-scale=1.0"
-    >
-
-    <title>ORBIT-Lab</title>
+    <title>위성 관리 | ORBIT-Lab</title>
 
     <link rel="stylesheet" href="/css/common.css">
     <link rel="stylesheet" href="/css/layout.css">
+    <link rel="stylesheet" href="/css/management.css">
 
     <script type="module" src="/js/main.js"></script>
-
+    <script type="module" src="/js/controllers/satelliteController.js"></script>
 </head>
 
 <body>
 
     <div class="app-shell">
 
-        <aside
-            id="app-sidebar"
-            class="sidebar"
-        ></aside>
+        <aside id="app-sidebar" class="sidebar"></aside>
 
         <div class="workspace">
 
-            <header
-                id="app-header"
-                class="header"
-            ></header>
+            <header id="app-header" class="header"></header>
 
             <main class="main-container">
 
                 <section class="page-heading">
-
                     <h1 id="page-title"></h1>
-
                     <p id="page-description"></p>
+                </section>
+
+                <!-- Research Information -->
+
+                <section class="information-panel">
+
+                    <h2>위성 데이터란?</h2>
+
+                    <p>
+                        인공위성을 식별하기 위한 기본 정보입니다.
+                        NORAD ID는 우주 물체에 부여되는 고유 식별 번호이며,
+                        국제 식별 번호는 발사 연도, 발사 순서 및 물체를
+                        구분하는 데 사용됩니다.
+                    </p>
+
+                    <p>
+                        위성을 등록한 후 해당 위성의 TLE 또는 OMM
+                        궤도 요소를 추가하면 천문 관측 간섭 분석에
+                        사용할 수 있습니다.
+                    </p>
 
                 </section>
 
-                <section class="empty-state">
+                <!-- Registration Form -->
 
-                    <div
-                        class="empty-state-symbol"
-                        aria-hidden="true"
-                    >
-                        +
+                <section class="management-panel">
+
+                    <div class="section-heading">
+                        <h2>위성 등록</h2>
                     </div>
 
-                    <h2>
-                        기능 구현 예정
-                    </h2>
+                    <form id="registration-form">
 
-                    <p>
-                        현재 해당 페이지의 기본 구조를 구성했습니다.
-                        데이터 조회 및 분석 기능은 이후 개발 단계에서
-                        추가될 예정입니다.
-                    </p>
+                        <div class="form-grid">
 
-                    <a href="/" class="button">
-                        대시보드로 이동
-                    </a>
+                            <div class="form-field">
+
+                                <label for="norad-id">
+                                    NORAD ID
+                                    <span class="required-mark">*</span>
+                                </label>
+
+                                <input
+                                    id="norad-id"
+                                    name="noradId"
+                                    type="number"
+                                    min="1"
+                                    max="999999999"
+                                    step="1"
+                                    placeholder="예: 25544"
+                                    required
+                                >
+
+                                <small>
+                                    위성을 식별하는 고유 번호입니다.
+                                </small>
+
+                            </div>
+
+                            <div class="form-field">
+
+                                <label for="satellite-name">
+                                    위성 이름
+                                    <span class="required-mark">*</span>
+                                </label>
+
+                                <input
+                                    id="satellite-name"
+                                    name="name"
+                                    type="text"
+                                    maxlength="150"
+                                    placeholder="예: ISS (ZARYA)"
+                                    required
+                                >
+
+                            </div>
+
+                            <div class="form-field">
+
+                                <label for="international-designator">
+                                    국제 식별 번호
+                                </label>
+
+                                <input
+                                    id="international-designator"
+                                    name="internationalDesignator"
+                                    type="text"
+                                    maxlength="32"
+                                    placeholder="예: 1998-067A"
+                                >
+
+                            </div>
+
+                        </div>
+
+                        <div class="form-actions">
+
+                            <button
+                                type="reset"
+                                class="button button-secondary"
+                            >
+                                초기화
+                            </button>
+
+                            <button
+                                id="register-button"
+                                type="submit"
+                                class="button"
+                            >
+                                위성 등록
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                    <p
+                        id="registration-message"
+                        class="feedback-message"
+                        role="status"
+                        hidden
+                    ></p>
+
+                </section>
+
+                <!-- Satellite List -->
+
+                <section class="management-panel">
+
+                    <div class="section-heading">
+
+                        <h2>등록된 위성</h2>
+
+                        <span id="record-count" class="record-count">
+                            --
+                        </span>
+
+                    </div>
+
+                    <form id="search-form" class="search-form">
+
+                        <div class="form-field">
+
+                            <label for="search-type">검색 조건</label>
+
+                            <select id="search-type" name="searchType">
+                                <option value="name">위성 이름</option>
+                                <option value="noradId">NORAD ID</option>
+                            </select>
+
+                        </div>
+
+                        <div class="form-field search-keyword">
+
+                            <label for="search-keyword">검색어</label>
+
+                            <input
+                                id="search-keyword"
+                                name="keyword"
+                                type="search"
+                                placeholder="검색어를 입력하세요."
+                            >
+
+                        </div>
+
+                        <button type="submit" class="button">
+                            검색
+                        </button>
+
+                        <button
+                            id="clear-search-button"
+                            type="button"
+                            class="button button-secondary"
+                        >
+                            전체 조회
+                        </button>
+
+                    </form>
+
+                    <p
+                        id="list-error"
+                        class="error-message"
+                        role="alert"
+                        hidden
+                    ></p>
+
+                    <div class="table-scroll">
+
+                        <table class="management-table">
+
+                            <thead>
+                                <tr>
+                                    <th>NORAD ID</th>
+                                    <th>위성 이름</th>
+                                    <th>국제 식별 번호</th>
+                                    <th>등록 시간 (UTC)</th>
+                                    <th>궤도 이력</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="data-table-body">
+                                <tr>
+                                    <td colspan="5">
+                                        데이터를 불러오는 중입니다.
+                                    </td>
+                                </tr>
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                    <div class="pagination">
+
+                        <button
+                            id="previous-page"
+                            class="button button-secondary"
+                            type="button"
+                        >
+                            이전
+                        </button>
+
+                        <span id="page-info">--</span>
+
+                        <button
+                            id="next-page"
+                            class="button button-secondary"
+                            type="button"
+                        >
+                            다음
+                        </button>
+
+                    </div>
 
                 </section>
 
@@ -79,10 +275,7 @@
 
             </main>
 
-            <footer
-                id="app-footer"
-                class="footer"
-            ></footer>
+            <footer id="app-footer" class="footer"></footer>
 
         </div>
 

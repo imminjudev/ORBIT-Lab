@@ -1,0 +1,370 @@
+/* ============================================
+   Research Information
+   ============================================ */
+
+.information-panel {
+    margin-bottom: 28px;
+    padding: 24px;
+
+    background-color: var(--color-primary-light);
+    border: 1px solid var(--color-border);
+    border-left: 3px solid var(--color-primary);
+    border-radius: var(--radius-small);
+}
+
+.information-panel h2 {
+    margin-bottom: 12px;
+    color: var(--color-primary);
+    font-size: 1rem;
+}
+
+.information-panel p,
+.definition-list dd {
+    color: var(--color-text-secondary);
+    font-size: 0.875rem;
+    line-height: 1.9;
+    word-break: keep-all;
+}
+
+.information-panel p + p {
+    margin-top: 8px;
+}
+
+.definition-list {
+    margin-top: 16px;
+}
+
+.definition-list dt {
+    margin-top: 12px;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.definition-list dd {
+    margin-top: 4px;
+}
+
+
+/* ============================================
+   Management Panel
+   ============================================ */
+
+.management-panel {
+    margin-bottom: 28px;
+    padding: 24px;
+
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-medium);
+}
+
+.management-panel .section-heading {
+    margin-bottom: 24px;
+}
+
+.record-count {
+    color: var(--color-text-secondary);
+    font-size: 0.8rem;
+}
+
+
+/* ============================================
+   Form
+   ============================================ */
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px 20px;
+}
+
+.form-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+}
+
+.form-field label {
+    color: var(--color-text);
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.required-mark {
+    color: var(--color-primary);
+}
+
+.form-field input,
+.form-field select,
+.form-field textarea {
+    width: 100%;
+    min-height: 42px;
+    padding: 10px 12px;
+
+    color: var(--color-text);
+    background-color: var(--color-surface);
+
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-small);
+
+    font-size: 0.85rem;
+}
+
+.form-field input:focus,
+.form-field select:focus,
+.form-field textarea:focus {
+    border-color: var(--color-primary);
+    outline: 1px solid var(--color-primary);
+    outline-offset: 0;
+}
+
+.form-field input::placeholder,
+.form-field textarea::placeholder {
+    color: var(--color-text-secondary);
+    opacity: 0.75;
+}
+
+.form-field input:disabled,
+.form-field select:disabled {
+    background-color: var(--color-background);
+    opacity: 0.6;
+}
+
+.form-field small {
+    color: var(--color-text-secondary);
+    font-size: 0.75rem;
+    line-height: 1.6;
+    word-break: keep-all;
+}
+
+.form-field textarea {
+    resize: vertical;
+}
+
+.full-width {
+    grid-column: 1 / -1;
+}
+
+.code-input {
+    font-family: Consolas, monospace;
+    line-height: 1.7;
+}
+
+.form-actions {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+
+    gap: 10px;
+    margin-top: 24px;
+    padding-top: 20px;
+
+    border-top: 1px solid var(--color-border);
+}
+
+.button-secondary {
+    color: var(--color-text);
+    background-color: var(--color-surface);
+    border-color: var(--color-border);
+}
+
+.button-secondary:hover:not(:disabled) {
+    color: var(--color-primary);
+    background-color: var(--color-primary-light);
+}
+
+
+/* ============================================
+   Search
+   ============================================ */
+
+.search-form {
+    display: flex;
+    align-items: flex-end;
+    flex-wrap: wrap;
+
+    gap: 12px;
+    margin-bottom: 24px;
+}
+
+.search-form .form-field {
+    flex: 1 1 150px;
+}
+
+.search-form .search-keyword {
+    flex: 2 1 220px;
+}
+
+.search-form .button {
+    min-height: 42px;
+}
+
+.management-note {
+    margin-bottom: 16px;
+    color: var(--color-text-secondary);
+    font-size: 0.8rem;
+    line-height: 1.8;
+}
+
+
+/* ============================================
+   Feedback Message
+   ============================================ */
+
+.feedback-message {
+    margin-top: 20px;
+    padding: 12px 16px;
+
+    background-color: var(--color-primary-light);
+    color: var(--color-primary);
+
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-small);
+
+    font-size: 0.85rem;
+    overflow-wrap: anywhere;
+}
+
+.feedback-message.error {
+    background-color: var(--color-surface-hover);
+    color: var(--color-text);
+    border-left: 3px solid var(--color-text-secondary);
+}
+
+
+/* ============================================
+   Data Table
+   ============================================ */
+
+.table-scroll {
+    overflow-x: auto;
+}
+
+.management-table {
+    width: 100%;
+    min-width: 700px;
+    border-collapse: collapse;
+
+    font-size: 0.85rem;
+    text-align: left;
+}
+
+.management-table th {
+    padding: 14px 16px;
+
+    background-color: var(--color-background);
+    color: var(--color-text-secondary);
+
+    border-bottom: 1px solid var(--color-border);
+
+    font-size: 0.75rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.management-table td {
+    padding: 14px 16px;
+
+    border-bottom: 1px solid var(--color-border);
+    vertical-align: top;
+}
+
+.management-table tbody tr:hover {
+    background-color: var(--color-background);
+}
+
+.management-table td a {
+    white-space: nowrap;
+    font-size: 0.8rem;
+}
+
+.management-table td a:hover {
+    text-decoration: underline;
+}
+
+.table-empty {
+    padding: 32px !important;
+    color: var(--color-text-secondary);
+    text-align: center;
+}
+
+.table-details {
+    min-width: 90px;
+}
+
+.table-details summary {
+    color: var(--color-primary);
+    font-size: 0.8rem;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.table-details pre {
+    max-width: 420px;
+    max-height: 300px;
+    margin-top: 12px;
+    padding: 12px;
+
+    background-color: var(--color-background);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-small);
+
+    font-size: 0.75rem;
+    white-space: pre-wrap;
+    overflow: auto;
+    overflow-wrap: anywhere;
+}
+
+
+/* ============================================
+   Pagination
+   ============================================ */
+
+.pagination {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 16px;
+    margin-top: 24px;
+}
+
+.pagination span {
+    color: var(--color-text-secondary);
+    font-size: 0.8rem;
+}
+
+
+/* ============================================
+   Responsive Layout
+   ============================================ */
+
+@media (max-width: 1200px) {
+
+    .form-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+}
+
+@media (max-width: 700px) {
+
+    .management-panel,
+    .information-panel {
+        padding: 16px;
+    }
+
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .search-form .form-field {
+        flex-basis: 100%;
+    }
+
+    .form-actions {
+        justify-content: flex-start;
+    }
+
+}

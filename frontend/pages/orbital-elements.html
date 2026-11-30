@@ -2,87 +2,485 @@
 <html lang="ko">
 
 <head>
-
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <meta
-        name="viewport"
-        content="width=device-width, initial-scale=1.0"
-    >
-
-    <title>ORBIT-Lab</title>
+    <title>궤도 데이터 | ORBIT-Lab</title>
 
     <link rel="stylesheet" href="/css/common.css">
     <link rel="stylesheet" href="/css/layout.css">
+    <link rel="stylesheet" href="/css/management.css">
 
     <script type="module" src="/js/main.js"></script>
-
+    <script type="module" src="/js/controllers/orbitalElementController.js"></script>
 </head>
 
 <body>
 
     <div class="app-shell">
 
-        <aside
-            id="app-sidebar"
-            class="sidebar"
-        ></aside>
+        <aside id="app-sidebar" class="sidebar"></aside>
 
         <div class="workspace">
 
-            <header
-                id="app-header"
-                class="header"
-            ></header>
+            <header id="app-header" class="header"></header>
 
             <main class="main-container">
 
                 <section class="page-heading">
-
                     <h1 id="page-title"></h1>
-
                     <p id="page-description"></p>
-
                 </section>
 
-                <section class="empty-state">
+                <!-- Research Information -->
 
-                    <div
-                        class="empty-state-symbol"
-                        aria-hidden="true"
-                    >
-                        +
-                    </div>
+                <section class="information-panel">
 
-                    <h2>
-                        기능 구현 예정
-                    </h2>
+                    <h2>궤도 데이터란?</h2>
 
                     <p>
-                        현재 해당 페이지의 기본 구조를 구성했습니다.
-                        데이터 조회 및 분석 기능은 이후 개발 단계에서
-                        추가될 예정입니다.
+                        위성의 위치와 움직임을 예측하는 데 필요한
+                        궤도 요소입니다. ORBIT-Lab은 TLE와
+                        OMM 형식의 데이터를 지원합니다.
                     </p>
 
-                    <a href="/" class="button">
-                        대시보드로 이동
-                    </a>
+                    <dl class="definition-list">
+
+                        <dt>TLE (Two-Line Element)</dt>
+
+                        <dd>
+                            위성 궤도 정보를 고정된 길이의 두 줄로
+                            표현하는 데이터 형식입니다.
+                        </dd>
+
+                        <dt>OMM (Orbit Mean-Elements Message)</dt>
+
+                        <dd>
+                            평균 궤도 요소를 표현하는 표준 메시지 형식입니다.
+                            현재 ORBIT-Lab 엔진은 지정된 OMM CSV 형식을
+                            지원합니다.
+                        </dd>
+
+                        <dt>Epoch (기준 시각)</dt>
+
+                        <dd>
+                            해당 궤도 요소가 정의된 기준 시각입니다.
+                            분석 시점과 기준 시각의 차이가 커질수록
+                            궤도 예측 오차가 증가할 수 있습니다.
+                        </dd>
+
+                    </dl>
 
                 </section>
 
-                <p
-                    id="error-message"
-                    class="error-message"
-                    role="alert"
-                    hidden
-                ></p>
+                <!-- Registration Form -->
+
+                <section class="management-panel">
+
+                    <div class="section-heading">
+                        <h2>궤도 데이터 등록</h2>
+                    </div>
+
+                    <form id="registration-form">
+
+                        <div class="form-grid">
+
+                            <div class="form-field">
+
+                                <label for="norad-id">NORAD ID *</label>
+
+                                <input
+                                    id="norad-id"
+                                    name="noradId"
+                                    type="number"
+                                    min="1"
+                                    max="999999999"
+                                    step="1"
+                                    required
+                                >
+
+                                <small>
+                                    위성 관리에서 먼저 등록해야 합니다.
+                                </small>
+
+                            </div>
+
+                            <div class="form-field">
+
+                                <label for="orbit-format">궤도 형식 *</label>
+
+                                <select
+                                    id="orbit-format"
+                                    name="orbitFormat"
+                                    required
+                                >
+                                    <option value="OMM">OMM</option>
+                                    <option value="TLE">TLE</option>
+                                </select>
+
+                            </div>
+
+                            <div class="form-field">
+
+                                <label for="epoch-utc">기준 시각 (UTC) *</label>
+
+                                <input
+                                    id="epoch-utc"
+                                    name="epochUtc"
+                                    type="text"
+                                    placeholder="2026-11-25T21:53:31.475904Z"
+                                    required
+                                >
+
+                                <small>ISO 8601 UTC 형식으로 입력합니다.</small>
+
+                            </div>
+
+                            <div class="form-field">
+
+                                <label for="inclination">궤도 경사각 (°) *</label>
+
+                                <input
+                                    id="inclination"
+                                    name="inclinationDeg"
+                                    type="number"
+                                    min="0"
+                                    max="180"
+                                    step="any"
+                                    required
+                                >
+
+                                <small>적도면과 궤도면 사이의 각도입니다.</small>
+
+                            </div>
+
+                            <div class="form-field">
+
+                                <label for="eccentricity">이심률 *</label>
+
+                                <input
+                                    id="eccentricity"
+                                    name="eccentricity"
+                                    type="number"
+                                    min="0"
+                                    step="any"
+                                    required
+                                >
+
+                                <small>0 이상 1 미만. 0에 가까울수록 원형 궤도입니다.</small>
+
+                            </div>
+
+                            <div class="form-field">
+
+                                <label for="raan">승교점 적경 (RAAN, °) *</label>
+
+                                <input
+                                    id="raan"
+                                    name="raanDeg"
+                                    type="number"
+                                    min="0"
+                                    step="any"
+                                    required
+                                >
+
+                                <small>궤도면의 공간상 방향을 나타냅니다.</small>
+
+                            </div>
+
+                            <div class="form-field">
+
+                                <label for="argument-of-perigee">
+                                    근지점 편각 (°) *
+                                </label>
+
+                                <input
+                                    id="argument-of-perigee"
+                                    name="argumentOfPerigeeDeg"
+                                    type="number"
+                                    min="0"
+                                    step="any"
+                                    required
+                                >
+
+                                <small>궤도면 내 근지점의 방향입니다.</small>
+
+                            </div>
+
+                            <div class="form-field">
+
+                                <label for="mean-anomaly">평균 근점 이각 (°) *</label>
+
+                                <input
+                                    id="mean-anomaly"
+                                    name="meanAnomalyDeg"
+                                    type="number"
+                                    min="0"
+                                    step="any"
+                                    required
+                                >
+
+                                <small>기준 시각에서의 평균 궤도 위상입니다.</small>
+
+                            </div>
+
+                            <div class="form-field">
+
+                                <label for="mean-motion">
+                                    평균 운동 (회/일) *
+                                </label>
+
+                                <input
+                                    id="mean-motion"
+                                    name="meanMotionRevPerDay"
+                                    type="number"
+                                    min="0"
+                                    max="100"
+                                    step="any"
+                                    required
+                                >
+
+                                <small>하루 동안 위성이 공전하는 평균 횟수입니다.</small>
+
+                            </div>
+
+                            <div class="form-field">
+
+                                <label for="bstar">BSTAR 항력 계수</label>
+
+                                <input
+                                    id="bstar"
+                                    name="bstar"
+                                    type="number"
+                                    min="-100"
+                                    max="100"
+                                    step="any"
+                                >
+
+                                <small>SGP4 궤도 모델에서 사용하는 항력 관련 계수입니다.</small>
+
+                            </div>
+
+                            <div class="form-field">
+
+                                <label for="source-name">데이터 출처</label>
+
+                                <input
+                                    id="source-name"
+                                    name="sourceName"
+                                    type="text"
+                                    maxlength="255"
+                                    placeholder="예: CelesTrak / iss.csv"
+                                >
+
+                            </div>
+
+                            <div class="form-field full-width">
+
+                                <label for="raw-data">원본 궤도 데이터 *</label>
+
+                                <textarea
+                                    id="raw-data"
+                                    name="rawData"
+                                    class="code-input"
+                                    rows="6"
+                                    maxlength="65535"
+                                    spellcheck="false"
+                                    required
+                                ></textarea>
+
+                                <small id="raw-data-hint">
+                                    OMM CSV 헤더와 데이터 한 행 또는
+                                    데이터 한 행을 입력합니다.
+                                </small>
+
+                            </div>
+
+                        </div>
+
+                        <div class="form-actions">
+
+                            <button
+                                type="button"
+                                id="parse-omm-button"
+                                class="button button-secondary"
+                            >
+                                OMM 원본에서 입력값 채우기
+                            </button>
+
+                            <button
+                                type="reset"
+                                class="button button-secondary"
+                            >
+                                초기화
+                            </button>
+
+                            <button
+                                id="register-button"
+                                type="submit"
+                                class="button"
+                            >
+                                궤도 데이터 등록
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                    <p
+                        id="registration-message"
+                        class="feedback-message"
+                        role="status"
+                        hidden
+                    ></p>
+
+                </section>
+
+                <!-- Orbital Element List -->
+
+                <section class="management-panel">
+
+                    <div class="section-heading">
+                        <h2>궤도 데이터 조회</h2>
+                        <span id="record-count" class="record-count">--</span>
+                    </div>
+
+                    <form id="search-form" class="search-form">
+
+                        <div class="form-field">
+
+                            <label for="search-mode">조회 방식</label>
+
+                            <select id="search-mode" name="mode">
+                                <option value="all">전체 데이터</option>
+                                <option value="history">위성별 궤도 이력</option>
+                                <option value="latest">최신 궤도 데이터</option>
+                                <option value="epoch">특정 시점의 궤도 데이터</option>
+                            </select>
+
+                        </div>
+
+                        <div class="form-field">
+
+                            <label for="search-format">궤도 형식</label>
+
+                            <select id="search-format" name="format">
+                                <option value="">전체</option>
+                                <option value="OMM">OMM</option>
+                                <option value="TLE">TLE</option>
+                            </select>
+
+                        </div>
+
+                        <div class="form-field">
+
+                            <label for="search-norad-id">NORAD ID</label>
+
+                            <input
+                                id="search-norad-id"
+                                name="noradId"
+                                type="number"
+                                min="1"
+                                max="999999999"
+                                step="1"
+                                disabled
+                            >
+
+                        </div>
+
+                        <div class="form-field" id="epoch-search-field" hidden>
+
+                            <label for="search-epoch">조회 시각 (UTC)</label>
+
+                            <input
+                                id="search-epoch"
+                                name="epochUtc"
+                                type="text"
+                                placeholder="2026-11-26T00:00:00Z"
+                                disabled
+                            >
+
+                        </div>
+
+                        <button type="submit" class="button">
+                            조회
+                        </button>
+
+                        <button
+                            id="clear-search-button"
+                            type="button"
+                            class="button button-secondary"
+                        >
+                            전체 조회
+                        </button>
+
+                    </form>
+
+                    <p class="management-note">
+                        특정 시점 조회는 해당 시각과 같거나 그보다 이전인
+                        궤도 요소 중 가장 최신 데이터를 조회합니다.
+                        해당 시각에서 계산한 위성 위치를 뜻하지 않습니다.
+                    </p>
+
+                    <p id="list-error" class="error-message" role="alert" hidden></p>
+
+                    <div class="table-scroll">
+
+                        <table class="management-table">
+
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>NORAD ID</th>
+                                    <th>위성 이름</th>
+                                    <th>형식</th>
+                                    <th>기준 시각 (UTC)</th>
+                                    <th>경사각</th>
+                                    <th>이심률</th>
+                                    <th>평균 운동</th>
+                                    <th>상세 정보</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="data-table-body">
+                                <tr>
+                                    <td colspan="9">데이터를 불러오는 중입니다.</td>
+                                </tr>
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                    <div class="pagination">
+
+                        <button
+                            id="previous-page"
+                            type="button"
+                            class="button button-secondary"
+                        >
+                            이전
+                        </button>
+
+                        <span id="page-info">--</span>
+
+                        <button
+                            id="next-page"
+                            type="button"
+                            class="button button-secondary"
+                        >
+                            다음
+                        </button>
+
+                    </div>
+
+                </section>
+
+                <p id="error-message" class="error-message" role="alert" hidden></p>
 
             </main>
 
-            <footer
-                id="app-footer"
-                class="footer"
-            ></footer>
+            <footer id="app-footer" class="footer"></footer>
 
         </div>
 

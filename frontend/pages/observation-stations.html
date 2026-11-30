@@ -2,71 +2,361 @@
 <html lang="ko">
 
 <head>
-
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <meta
-        name="viewport"
-        content="width=device-width, initial-scale=1.0"
-    >
-
-    <title>ORBIT-Lab</title>
+    <title>관측소 관리 | ORBIT-Lab</title>
 
     <link rel="stylesheet" href="/css/common.css">
     <link rel="stylesheet" href="/css/layout.css">
+    <link rel="stylesheet" href="/css/management.css">
 
     <script type="module" src="/js/main.js"></script>
-
+    <script type="module" src="/js/controllers/observationStationController.js"></script>
 </head>
 
 <body>
 
     <div class="app-shell">
 
-        <aside
-            id="app-sidebar"
-            class="sidebar"
-        ></aside>
+        <aside id="app-sidebar" class="sidebar"></aside>
 
         <div class="workspace">
 
-            <header
-                id="app-header"
-                class="header"
-            ></header>
+            <header id="app-header" class="header"></header>
 
             <main class="main-container">
 
                 <section class="page-heading">
-
                     <h1 id="page-title"></h1>
-
                     <p id="page-description"></p>
+                </section>
+
+
+                <!-- Research Information -->
+
+                <section class="information-panel">
+
+                    <h2>관측소 데이터란?</h2>
+
+                    <p>
+                        천문 관측을 수행하는 지상의 위치 정보입니다.
+                        동일한 위성과 천체를 대상으로 분석하더라도
+                        관측소의 위치에 따라 위성의 통과 방향,
+                        천체의 고도 및 관측 가능 시간이 달라집니다.
+                    </p>
+
+                    <p>
+                        ORBIT-Lab은 관측소의 위도, 경도, 고도를 이용하여
+                        관측자 기준의 위성 위치와 천체 위치를 계산하고,
+                        관측 시야 내 간섭 발생 여부를 분석합니다.
+                    </p>
+
+                    <dl class="definition-list">
+
+                        <dt>위도 (Latitude)</dt>
+
+                        <dd>
+                            지구 적도를 기준으로 남북 방향의 위치를
+                            나타내는 각도입니다.
+                            북위는 양수, 남위는 음수로 입력합니다.
+                        </dd>
+
+                        <dt>경도 (Longitude)</dt>
+
+                        <dd>
+                            본초 자오선을 기준으로 동서 방향의 위치를
+                            나타내는 각도입니다.
+                            동경은 양수, 서경은 음수로 입력합니다.
+                        </dd>
+
+                        <dt>고도 (Altitude)</dt>
+
+                        <dd>
+                            관측소의 수직 위치를 나타냅니다.
+                            본 시스템에서는 지구 기준 타원체에 대한
+                            높이를 킬로미터(km) 단위로 입력합니다.
+                            해발고도와 타원체고는 서로 다를 수 있습니다.
+                        </dd>
+
+                        <dt>관측자 중심 좌표계 (Topocentric Frame)</dt>
+
+                        <dd>
+                            관측소를 기준으로 천체 또는 위성의
+                            상대적인 방향과 위치를 표현하는 좌표계입니다.
+                            관측 대상의 방위각과 고도각을 계산하는 데
+                            사용됩니다.
+                        </dd>
+
+                    </dl>
 
                 </section>
 
-                <section class="empty-state">
 
-                    <div
-                        class="empty-state-symbol"
-                        aria-hidden="true"
-                    >
-                        +
+                <!-- Registration Form -->
+
+                <section class="management-panel">
+
+                    <div class="section-heading">
+                        <h2>관측소 등록</h2>
                     </div>
 
-                    <h2>
-                        기능 구현 예정
-                    </h2>
+                    <form id="registration-form">
 
-                    <p>
-                        현재 해당 페이지의 기본 구조를 구성했습니다.
-                        데이터 조회 및 분석 기능은 이후 개발 단계에서
-                        추가될 예정입니다.
-                    </p>
+                        <div class="form-grid">
 
-                    <a href="/" class="button">
-                        대시보드로 이동
-                    </a>
+                            <div class="form-field full-width">
+
+                                <label for="station-name">
+                                    관측소 이름
+                                    <span class="required-mark">*</span>
+                                </label>
+
+                                <input
+                                    id="station-name"
+                                    name="name"
+                                    type="text"
+                                    maxlength="150"
+                                    placeholder="예: 천안 테스트 관측소"
+                                    required
+                                >
+
+                                <small>
+                                    관측 위치를 구분할 수 있는 이름을 입력합니다.
+                                    실제 천문대뿐만 아니라 가상의 관측 위치도
+                                    등록할 수 있습니다.
+                                </small>
+
+                            </div>
+
+                            <div class="form-field">
+
+                                <label for="latitude">
+                                    위도 (°)
+                                    <span class="required-mark">*</span>
+                                </label>
+
+                                <input
+                                    id="latitude"
+                                    name="latitudeDeg"
+                                    type="number"
+                                    min="-90"
+                                    max="90"
+                                    step="any"
+                                    placeholder="예: 36.8151"
+                                    required
+                                >
+
+                                <small>
+                                    -90도 이상 +90도 이하
+                                </small>
+
+                            </div>
+
+                            <div class="form-field">
+
+                                <label for="longitude">
+                                    경도 (°)
+                                    <span class="required-mark">*</span>
+                                </label>
+
+                                <input
+                                    id="longitude"
+                                    name="longitudeDeg"
+                                    type="number"
+                                    min="-180"
+                                    max="180"
+                                    step="any"
+                                    placeholder="예: 127.1139"
+                                    required
+                                >
+
+                                <small>
+                                    -180도 이상 +180도 이하
+                                </small>
+
+                            </div>
+
+                            <div class="form-field">
+
+                                <label for="altitude">
+                                    고도 (km)
+                                    <span class="required-mark">*</span>
+                                </label>
+
+                                <input
+                                    id="altitude"
+                                    name="altitudeKm"
+                                    type="number"
+                                    min="-1"
+                                    max="100"
+                                    step="any"
+                                    placeholder="예: 0.1"
+                                    required
+                                >
+
+                                <small>
+                                    100m는 0.1km로 입력합니다.
+                                </small>
+
+                            </div>
+
+                        </div>
+
+                        <div class="form-actions">
+
+                            <button
+                                type="reset"
+                                class="button button-secondary"
+                            >
+                                초기화
+                            </button>
+
+                            <button
+                                id="register-button"
+                                type="submit"
+                                class="button"
+                            >
+                                관측소 등록
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                    <p
+                        id="registration-message"
+                        class="feedback-message"
+                        role="status"
+                        hidden
+                    ></p>
+
+                </section>
+
+
+                <!-- Observation Station List -->
+
+                <section class="management-panel">
+
+                    <div class="section-heading">
+
+                        <h2>등록된 관측소</h2>
+
+                        <span id="record-count" class="record-count">
+                            --
+                        </span>
+
+                    </div>
+
+                    <form id="search-form" class="search-form">
+
+                        <div class="form-field">
+
+                            <label for="search-type">
+                                검색 조건
+                            </label>
+
+                            <select id="search-type" name="searchType">
+
+                                <option value="name">
+                                    관측소 이름
+                                </option>
+
+                                <option value="id">
+                                    관측소 ID
+                                </option>
+
+                            </select>
+
+                        </div>
+
+                        <div class="form-field search-keyword">
+
+                            <label for="search-keyword">
+                                검색어
+                            </label>
+
+                            <input
+                                id="search-keyword"
+                                name="keyword"
+                                type="search"
+                                placeholder="관측소 이름을 입력하세요."
+                            >
+
+                        </div>
+
+                        <button type="submit" class="button">
+                            검색
+                        </button>
+
+                        <button
+                            id="clear-search-button"
+                            type="button"
+                            class="button button-secondary"
+                        >
+                            전체 조회
+                        </button>
+
+                    </form>
+
+                    <p
+                        id="list-error"
+                        class="error-message"
+                        role="alert"
+                        hidden
+                    ></p>
+
+                    <div class="table-scroll">
+
+                        <table class="management-table">
+
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>관측소 이름</th>
+                                    <th>위도 (°)</th>
+                                    <th>경도 (°)</th>
+                                    <th>고도 (km)</th>
+                                    <th>고도 (m)</th>
+                                    <th>등록 시간 (UTC)</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="data-table-body">
+
+                                <tr>
+                                    <td colspan="7">
+                                        데이터를 불러오는 중입니다.
+                                    </td>
+                                </tr>
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                    <div class="pagination">
+
+                        <button
+                            id="previous-page"
+                            type="button"
+                            class="button button-secondary"
+                        >
+                            이전
+                        </button>
+
+                        <span id="page-info">--</span>
+
+                        <button
+                            id="next-page"
+                            type="button"
+                            class="button button-secondary"
+                        >
+                            다음
+                        </button>
+
+                    </div>
 
                 </section>
 
@@ -79,10 +369,7 @@
 
             </main>
 
-            <footer
-                id="app-footer"
-                class="footer"
-            ></footer>
+            <footer id="app-footer" class="footer"></footer>
 
         </div>
 

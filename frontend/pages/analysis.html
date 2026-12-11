@@ -2,87 +2,800 @@
 <html lang="ko">
 
 <head>
-
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <meta
-        name="viewport"
-        content="width=device-width, initial-scale=1.0"
-    >
-
-    <title>ORBIT-Lab</title>
+    <title>천문 관측 분석 | ORBIT-Lab</title>
 
     <link rel="stylesheet" href="/css/common.css">
     <link rel="stylesheet" href="/css/layout.css">
+    <link rel="stylesheet" href="/css/management.css">
+    <link rel="stylesheet" href="/css/analysis.css">
 
     <script type="module" src="/js/main.js"></script>
-
+    <script type="module" src="/js/controllers/analysisController.js"></script>
 </head>
 
 <body>
 
     <div class="app-shell">
 
-        <aside
-            id="app-sidebar"
-            class="sidebar"
-        ></aside>
+        <aside id="app-sidebar" class="sidebar"></aside>
 
         <div class="workspace">
 
-            <header
-                id="app-header"
-                class="header"
-            ></header>
+            <header id="app-header" class="header"></header>
 
             <main class="main-container">
 
                 <section class="page-heading">
-
                     <h1 id="page-title"></h1>
-
                     <p id="page-description"></p>
+                </section>
+
+                <section class="information-panel">
+
+                    <h2>천문 관측 간섭 분석</h2>
+
+                    <p>
+                        인공위성이 망원경의 관측 시야를 통과하는
+                        시간과 밝기를 계산하고, 위성에 의한 간섭을
+                        줄일 수 있는 관측 일정을 탐색합니다.
+                    </p>
+
+                    <p>
+                        분석은 SGP4 궤도 전파, 관측자 중심 좌표 변환,
+                        시야각 교차 분석, 위성 밝기 모델 및
+                        관측 일정 최적화 알고리즘을 사용합니다.
+                    </p>
 
                 </section>
 
-                <section class="empty-state">
+                <p id="analysis-load-error"
+                   class="error-message"
+                   role="alert"
+                   hidden></p>
 
-                    <div
-                        class="empty-state-symbol"
-                        aria-hidden="true"
-                    >
-                        +
+                <form id="analysis-form">
+
+                    <!-- 1. Satellite Selection -->
+
+                    <section class="management-panel">
+
+                        <div class="section-heading">
+                            <h2>01. 분석 대상 위성</h2>
+
+                            <span id="selected-count"
+                                  class="record-count">
+                                선택된 위성: 0개
+                            </span>
+                        </div>
+
+                        <div class="search-form">
+
+                            <div class="form-field">
+
+                                <label for="orbit-format">
+                                    궤도 데이터 형식
+                                </label>
+
+                                <select id="orbit-format">
+                                    <option value="OMM">OMM</option>
+                                    <option value="TLE">TLE</option>
+                                </select>
+
+                            </div>
+
+                            <div class="form-field search-keyword">
+
+                                <label for="satellite-search">
+                                    위성 검색
+                                </label>
+
+                                <input id="satellite-search"
+                                       type="search"
+                                       placeholder="위성 이름, NORAD ID, 궤도 ID">
+
+                            </div>
+
+                            <button id="clear-selection"
+                                    type="button"
+                                    class="button button-secondary">
+                                선택 해제
+                            </button>
+
+                        </div>
+
+                        <p class="management-note">
+                            하나의 분석에서는 동일한 궤도 데이터 형식만
+                            사용할 수 있습니다. 동일한 위성의 궤도 데이터는
+                            한 개만 선택할 수 있습니다.
+                            형식을 변경하면 기존 선택은 해제됩니다.
+                        </p>
+
+                        <div class="analysis-selection-table table-scroll">
+
+                            <table class="management-table">
+
+                                <thead>
+                                    <tr>
+                                        <th>선택</th>
+                                        <th>궤도 ID</th>
+                                        <th>NORAD ID</th>
+                                        <th>위성 이름</th>
+                                        <th>기준 시각 (UTC)</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody id="orbital-element-body">
+
+                                    <tr>
+                                        <td colspan="5">
+                                            데이터를 불러오는 중입니다.
+                                        </td>
+                                    </tr>
+
+                                </tbody>
+
+                            </table>
+
+                        </div>
+
+                        <p id="orbital-list-information"
+                           class="management-note"></p>
+
+                    </section>
+
+
+                    <!-- 2. Target and Observation Station -->
+
+                    <section class="management-panel">
+
+                        <div class="section-heading">
+                            <h2>02. 관측 대상 및 관측소</h2>
+                        </div>
+
+                        <div class="form-grid analysis-two-columns">
+
+                            <div class="form-field">
+
+                                <label for="target-select">
+                                    관측 대상 천체 *
+                                </label>
+
+                                <select id="target-select"
+                                        name="targetId"
+                                        required
+                                        disabled>
+                                    <option value="">천체 선택</option>
+                                </select>
+
+                                <small id="target-information">
+                                    천체의 적경 및 적위가 표시됩니다.
+                                </small>
+
+                            </div>
+
+                            <div class="form-field">
+
+                                <label for="station-select">
+                                    관측소 *
+                                </label>
+
+                                <select id="station-select"
+                                        name="observationStationId"
+                                        required
+                                        disabled>
+                                    <option value="">관측소 선택</option>
+                                </select>
+
+                                <small id="station-information">
+                                    관측소 좌표가 표시됩니다.
+                                </small>
+
+                            </div>
+
+                        </div>
+
+                    </section>
+
+
+                    <!-- 3. Observation Schedule -->
+
+                    <section class="management-panel">
+
+                        <div class="section-heading">
+                            <h2>03. 관측 일정 설정</h2>
+                        </div>
+
+                        <div class="form-grid">
+
+                            <div class="form-field">
+
+                                <label for="earliest-start">
+                                    가장 빠른 시작 시각 (UTC) *
+                                </label>
+
+                                <input id="earliest-start"
+                                       name="earliestStartUtc"
+                                       type="text"
+                                       placeholder="2026-11-26T10:49:05Z"
+                                       required>
+
+                                <small>
+                                    관측 일정을 탐색하는 시작 시각입니다.
+                                </small>
+
+                            </div>
+
+                            <div class="form-field">
+
+                                <label for="latest-end">
+                                    가장 늦은 종료 시각 (UTC) *
+                                </label>
+
+                                <input id="latest-end"
+                                       name="latestEndUtc"
+                                       type="text"
+                                       placeholder="2026-11-26T10:50:05Z"
+                                       required>
+
+                                <small>
+                                    전체 관측 일정은 이 시각 이전에
+                                    종료되어야 합니다.
+                                </small>
+
+                            </div>
+
+                            <div class="form-field">
+
+                                <label for="exposure-seconds">
+                                    노출 시간 (초) *
+                                </label>
+
+                                <input id="exposure-seconds"
+                                       name="exposureSeconds"
+                                       type="number"
+                                       min="0.001"
+                                       max="86400"
+                                       step="any"
+                                       value="20"
+                                       required>
+
+                            </div>
+
+                            <div class="form-field">
+
+                                <label for="gap-seconds">
+                                    노출 사이 간격 (초) *
+                                </label>
+
+                                <input id="gap-seconds"
+                                       name="gapSeconds"
+                                       type="number"
+                                       min="0"
+                                       max="86400"
+                                       step="any"
+                                       value="0"
+                                       required>
+
+                            </div>
+
+                            <div class="form-field">
+
+                                <label for="exposure-count">
+                                    노출 횟수 *
+                                </label>
+
+                                <input id="exposure-count"
+                                       name="exposureCount"
+                                       type="number"
+                                       min="1"
+                                       max="1000"
+                                       step="1"
+                                       value="1"
+                                       required>
+
+                            </div>
+
+                        </div>
+
+                        <div class="analysis-summary-grid">
+
+                            <div class="analysis-summary-item">
+                                <span>전체 탐색 시간</span>
+                                <strong id="window-duration">--</strong>
+                            </div>
+
+                            <div class="analysis-summary-item">
+                                <span>총 노출 시간</span>
+                                <strong id="total-exposure">--</strong>
+                            </div>
+
+                            <div class="analysis-summary-item">
+                                <span>전체 관측 소요 시간</span>
+                                <strong id="session-duration">--</strong>
+                            </div>
+
+                            <div class="analysis-summary-item">
+                                <span>일정 이동 가능 시간</span>
+                                <strong id="available-delay">--</strong>
+                            </div>
+
+                        </div>
+
+                    </section>
+
+
+                    <!-- 4. Telescope Field of View -->
+
+                    <section class="management-panel">
+
+                        <div class="section-heading">
+                            <h2>04. 망원경 시야각 설정</h2>
+                        </div>
+
+                        <div class="analysis-fov-layout">
+
+                            <div class="form-grid analysis-two-columns">
+
+                                <div class="form-field">
+
+                                    <label for="fov-shape">
+                                        시야 형태
+                                    </label>
+
+                                    <select id="fov-shape" name="fovShape">
+                                        <option value="circular">원형</option>
+                                        <option value="rectangular">직사각형</option>
+                                    </select>
+
+                                </div>
+
+                                <div class="form-field" id="diameter-field">
+
+                                    <label for="fov-diameter">
+                                        시야 직경 (arcmin) *
+                                    </label>
+
+                                    <input id="fov-diameter"
+                                           name="diameterArcmin"
+                                           type="number"
+                                           min="0.001"
+                                           step="any"
+                                           value="30"
+                                           required>
+
+                                </div>
+
+                                <div class="form-field" id="width-field" hidden>
+
+                                    <label for="fov-width">
+                                        시야 너비 (arcmin) *
+                                    </label>
+
+                                    <input id="fov-width"
+                                           name="widthArcmin"
+                                           type="number"
+                                           min="0.001"
+                                           step="any"
+                                           value="30"
+                                           disabled>
+
+                                </div>
+
+                                <div class="form-field" id="height-field" hidden>
+
+                                    <label for="fov-height">
+                                        시야 높이 (arcmin) *
+                                    </label>
+
+                                    <input id="fov-height"
+                                           name="heightArcmin"
+                                           type="number"
+                                           min="0.001"
+                                           step="any"
+                                           value="20"
+                                           disabled>
+
+                                </div>
+
+                                <div class="form-field">
+
+                                    <label for="position-angle">
+                                        위치각 (°) *
+                                    </label>
+
+                                    <input id="position-angle"
+                                           name="positionAngleDeg"
+                                           type="number"
+                                           min="0"
+                                           step="any"
+                                           value="0"
+                                           required>
+
+                                    <small>
+                                        직사각형 시야의 회전 방향을 설정합니다.
+                                        원형 시야의 경계에는 영향을 주지 않습니다.
+                                    </small>
+
+                                </div>
+
+                            </div>
+
+                            <div class="fov-preview">
+
+                                <svg viewBox="0 0 240 180"
+                                     role="img"
+                                     aria-label="망원경 시야 형태 개념도">
+
+                                    <path d="M 120 10 V 170 M 10 90 H 230"
+                                          stroke="#cbd5e1"
+                                          stroke-dasharray="4 4"
+                                          fill="none"/>
+
+                                    <circle id="circular-preview"
+                                            cx="120"
+                                            cy="90"
+                                            r="60"
+                                            fill="#eff6ff"
+                                            stroke="#2563eb"
+                                            stroke-width="2"/>
+
+                                    <rect id="rectangular-preview"
+                                          x="50"
+                                          y="45"
+                                          width="140"
+                                          height="90"
+                                          fill="#eff6ff"
+                                          stroke="#2563eb"
+                                          stroke-width="2"
+                                          style="display:none"/>
+
+                                    <circle cx="120"
+                                            cy="90"
+                                            r="4"
+                                            fill="#2563eb"/>
+
+                                </svg>
+
+                                <strong id="fov-preview-label">
+                                    원형 시야
+                                </strong>
+
+                                <small>
+                                    형태 및 크기 비율 개념도
+                                </small>
+
+                            </div>
+
+                        </div>
+
+                        <p class="management-note">
+                            1도는 60각분(arcmin)입니다.
+                            원형 시야에서는 반지름이 아닌 직경을 입력합니다.
+                        </p>
+
+                    </section>
+
+
+                    <!-- 5. Satellite Brightness Model -->
+
+                    <section class="management-panel">
+
+                        <div class="section-heading">
+                            <h2>05. 위성 밝기 모델</h2>
+                        </div>
+
+                        <div class="form-grid">
+
+                            <div class="form-field">
+
+                                <label for="satellite-area">
+                                    유효 반사 면적 (m²) *
+                                </label>
+
+                                <input id="satellite-area"
+                                       name="satelliteAreaM2"
+                                       type="number"
+                                       min="0.001"
+                                       max="100000"
+                                       step="any"
+                                       value="10"
+                                       required>
+
+                            </div>
+
+                            <div class="form-field">
+
+                                <label for="reflectance">
+                                    반사율 *
+                                </label>
+
+                                <input id="reflectance"
+                                       name="reflectance"
+                                       type="number"
+                                       min="0"
+                                       max="1"
+                                       step="any"
+                                       value="0.3"
+                                       required>
+
+                                <small>0~1 사이의 값을 입력합니다.</small>
+
+                            </div>
+
+                            <div class="form-field">
+
+                                <label for="limiting-magnitude">
+                                    한계 등급 *
+                                </label>
+
+                                <input id="limiting-magnitude"
+                                       name="limitingMagnitude"
+                                       type="number"
+                                       min="-30"
+                                       max="40"
+                                       step="any"
+                                       value="8"
+                                       required>
+
+                            </div>
+
+                        </div>
+
+                        <p class="management-note">
+                            반사 면적과 반사율은 선택된 위성들에 공통으로
+                            적용되는 모델 입력값입니다. 실제 위성의 자세,
+                            표면 구조 및 반사 특성을 완전히 재현하지는 않습니다.
+                        </p>
+
+                    </section>
+
+
+                    <!-- 6. Optimization Configuration -->
+
+                    <section class="management-panel">
+
+                        <div class="section-heading">
+                            <h2>06. 최적화 알고리즘 설정</h2>
+                        </div>
+
+                        <div class="form-grid analysis-two-columns">
+
+                            <div class="form-field">
+
+                                <label for="objective">
+                                    최적화 목표
+                                </label>
+
+                                <select id="objective" name="objective">
+                                    <option value="geometric">
+                                        기하학적 간섭 최소화
+                                    </option>
+
+                                    <option value="brightness">
+                                        밝기 기반 간섭 최소화
+                                    </option>
+
+                                    <option value="balanced" selected>
+                                        균형 최적화
+                                    </option>
+                                </select>
+
+                            </div>
+
+                            <div class="form-field">
+
+                                <label for="strategy">
+                                    탐색 알고리즘
+                                </label>
+
+                                <select id="strategy" name="strategy">
+                                    <option value="exhaustive">
+                                        완전 탐색 (Exhaustive)
+                                    </option>
+
+                                    <option value="greedy">
+                                        탐욕적 탐색 (Greedy)
+                                    </option>
+                                </select>
+
+                            </div>
+
+                        </div>
+
+                        <label class="analysis-checkbox-label">
+
+                            <input id="require-dark-sky"
+                                   name="requireDarkSky"
+                                   type="checkbox"
+                                   checked>
+
+                            어두운 하늘 조건 적용
+
+                        </label>
+
+                        <details class="advanced-options" open>
+
+                            <summary>세부 계산 및 탐색 설정</summary>
+
+                            <div class="form-grid">
+
+                                <div class="form-field">
+
+                                    <label for="search-step">
+                                        일정 탐색 간격 (초)
+                                    </label>
+
+                                    <input id="search-step"
+                                           name="searchStepSeconds"
+                                           type="number"
+                                           min="0.001"
+                                           max="3600"
+                                           step="any"
+                                           value="5"
+                                           required>
+
+                                </div>
+
+                                <div class="form-field">
+
+                                    <label for="visibility-step">
+                                        관측 가능성 검사 간격 (초)
+                                    </label>
+
+                                    <input id="visibility-step"
+                                           name="visibilityStepSeconds"
+                                           type="number"
+                                           min="0.001"
+                                           max="3600"
+                                           step="any"
+                                           value="5"
+                                           required>
+
+                                </div>
+
+                                <div class="form-field">
+
+                                    <label for="crossing-step">
+                                        시야 교차 검사 간격 (초)
+                                    </label>
+
+                                    <input id="crossing-step"
+                                           name="crossingStepSeconds"
+                                           type="number"
+                                           min="0.001"
+                                           max="3600"
+                                           step="any"
+                                           value="1"
+                                           required>
+
+                                </div>
+
+                                <div class="form-field">
+
+                                    <label for="brightness-step">
+                                        밝기 검사 간격 (초)
+                                    </label>
+
+                                    <input id="brightness-step"
+                                           name="brightnessStepSeconds"
+                                           type="number"
+                                           min="0.001"
+                                           max="3600"
+                                           step="any"
+                                           value="1"
+                                           required>
+
+                                </div>
+
+                                <div class="form-field">
+
+                                    <label for="max-candidates">
+                                        최대 후보 일정 수
+                                    </label>
+
+                                    <input id="max-candidates"
+                                           name="maxCandidates"
+                                           type="number"
+                                           min="1"
+                                           max="10000"
+                                           step="1"
+                                           value="10000"
+                                           required>
+
+                                </div>
+
+                            </div>
+
+                        </details>
+
+                        <p class="management-note">
+                            검사 간격이 작을수록 일반적으로 더 세밀한 계산이
+                            가능하지만 계산량은 증가합니다.
+                            완전 탐색도 후보 수 제한에 도달하면 모든 후보를
+                            탐색하지 못할 수 있습니다.
+                        </p>
+
+                    </section>
+
+
+                    <!-- 7. Submit Analysis -->
+
+                    <section class="management-panel">
+
+                        <div class="section-heading">
+                            <h2>07. 분석 요청</h2>
+                        </div>
+
+                        <p id="request-summary" class="management-note">
+                            분석 대상과 관측 조건을 설정해 주세요.
+                        </p>
+
+                        <div class="form-actions">
+
+                            <button id="submit-analysis"
+                                    type="submit"
+                                    class="button"
+                                    disabled>
+                                천문 관측 간섭 분석 실행
+                            </button>
+
+                        </div>
+
+                        <p id="analysis-message"
+                           class="feedback-message"
+                           role="status"
+                           hidden></p>
+
+                    </section>
+
+                </form>
+
+
+                <!-- Accepted Analysis Job -->
+
+                <section id="accepted-job"
+                         class="management-panel"
+                         hidden>
+
+                    <div class="section-heading">
+                        <h2>분석 요청 접수 완료</h2>
                     </div>
 
-                    <h2>
-                        기능 구현 예정
-                    </h2>
+                    <dl class="analysis-job-details">
 
-                    <p>
-                        현재 해당 페이지의 기본 구조를 구성했습니다.
-                        데이터 조회 및 분석 기능은 이후 개발 단계에서
-                        추가될 예정입니다.
+                        <dt>작업 ID</dt>
+                        <dd id="accepted-job-id">--</dd>
+
+                        <dt>작업 상태</dt>
+                        <dd id="accepted-job-status">--</dd>
+
+                        <dt>요청 시간 (UTC)</dt>
+                        <dd id="accepted-job-created">--</dd>
+
+                    </dl>
+
+                    <p class="management-note">
+                        요청 접수는 분석 완료를 의미하지 않습니다.
+                        실제 계산은 백엔드의 분석 작업 실행기가 수행합니다.
                     </p>
 
-                    <a href="/" class="button">
-                        대시보드로 이동
+                    <a href="/pages/jobs.html" class="button">
+                        분석 작업 페이지로 이동
                     </a>
 
                 </section>
 
-                <p
-                    id="error-message"
-                    class="error-message"
-                    role="alert"
-                    hidden
-                ></p>
+                <p id="error-message"
+                   class="error-message"
+                   role="alert"
+                   hidden></p>
 
             </main>
 
-            <footer
-                id="app-footer"
-                class="footer"
-            ></footer>
+            <footer id="app-footer" class="footer"></footer>
 
         </div>
 

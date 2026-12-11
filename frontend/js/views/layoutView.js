@@ -1,10 +1,6 @@
 import { CONFIG } from "../config.js";
 
 
-// ============================================
-// Navigation Configuration
-// ============================================
-
 const NAVIGATION = [
 
     {
@@ -15,8 +11,7 @@ const NAVIGATION = [
             {
                 path: "/",
                 title: "대시보드",
-                description:
-                    "시스템 상태와 연구 현황을 확인합니다."
+                description: "시스템 상태와 연구 현황을 확인합니다."
             }
 
         ]
@@ -30,29 +25,25 @@ const NAVIGATION = [
             {
                 path: "/pages/satellites.html",
                 title: "위성 관리",
-                description:
-                    "인공위성의 기본 정보와 NORAD 식별 번호를 관리합니다."
+                description: "인공위성의 기본 정보와 NORAD 식별 번호를 관리합니다."
             },
 
             {
                 path: "/pages/orbital-elements.html",
                 title: "궤도 데이터",
-                description:
-                    "TLE 및 OMM 형식의 위성 궤도 요소와 관측 시점별 데이터를 관리합니다."
+                description: "TLE 및 OMM 형식의 위성 궤도 요소와 관측 시점별 데이터를 관리합니다."
             },
 
             {
                 path: "/pages/astronomical-targets.html",
                 title: "천체 관리",
-                description:
-                    "관측 대상 천체의 적경, 적위, 겉보기 등급 등의 정보를 관리합니다."
+                description: "관측 대상 천체의 적경, 적위, 겉보기 등급 등의 정보를 관리합니다."
             },
 
             {
                 path: "/pages/observation-stations.html",
                 title: "관측소 관리",
-                description:
-                    "천문 관측소의 위도, 경도 및 고도 정보를 관리합니다."
+                description: "천문 관측소의 위도, 경도 및 고도 정보를 관리합니다."
             }
 
         ]
@@ -66,36 +57,37 @@ const NAVIGATION = [
             {
                 path: "/pages/orbit-visualization.html",
                 title: "궤도 시각화",
-                description:
-                    "인공위성의 위치와 시간에 따른 궤적을 시각적으로 확인합니다."
+                description: "인공위성의 위치와 시간에 따른 궤적을 시각적으로 확인합니다."
             },
 
             {
                 path: "/pages/large-scale-visualization.html",
                 title: "대규모 궤도 시각화",
-                description:
-                    "전체 우주 물체의 SGP4 예측 위치와 시간에 따른 분포를 확인합니다."
+                description: "전체 우주 물체의 SGP4 예측 위치와 시간에 따른 분포를 확인합니다."
+            },
+
+            {
+                path: "/pages/rendering-benchmark.html",
+                title: "렌더링 성능 평가",
+                description: "대규모 우주 물체의 Entity 및 PointPrimitive 렌더링 성능을 비교합니다."
             },
 
             {
                 path: "/pages/analysis.html",
                 title: "천문 관측 분석",
-                description:
-                    "위성에 의한 천문 관측 간섭을 예측하고 최적의 관측 일정을 탐색합니다."
+                description: "위성에 의한 천문 관측 간섭을 예측하고 최적의 관측 일정을 탐색합니다."
             },
 
             {
                 path: "/pages/jobs.html",
                 title: "분석 작업",
-                description:
-                    "분석 요청의 대기, 실행, 완료 및 실패 상태를 확인합니다."
+                description: "분석 요청의 대기, 실행, 완료 및 실패 상태를 확인합니다."
             },
 
             {
                 path: "/pages/results.html",
                 title: "분석 결과",
-                description:
-                    "관측 간섭 감소율, 최적화 성능, 추천 관측 일정 및 분석의 한계를 확인합니다."
+                description: "관측 간섭 감소율, 최적화 성능, 추천 관측 일정 및 분석의 한계를 확인합니다."
             }
 
         ]
@@ -103,10 +95,6 @@ const NAVIGATION = [
 
 ];
 
-
-// ============================================
-// Current Page
-// ============================================
 
 function getCurrentPage() {
 
@@ -119,9 +107,7 @@ function getCurrentPage() {
 
         .flatMap(group => group.items)
 
-        .find(
-            item => item.path === normalizedPath
-        )
+        .find(item => item.path === normalizedPath)
 
         ?? {
 
@@ -135,10 +121,6 @@ function getCurrentPage() {
 
 }
 
-
-// ============================================
-// Sidebar
-// ============================================
 
 function renderSidebar(page) {
 
@@ -198,23 +180,16 @@ function renderSidebar(page) {
         <a href="/" class="brand">
 
             <span class="brand-name">
-
                 ORBIT<span class="brand-accent">-Lab</span>
-
             </span>
 
             <span class="brand-description">
-
                 위성 궤도 연구 플랫폼
-
             </span>
 
         </a>
 
-        <nav
-            class="navigation"
-            aria-label="주 메뉴"
-        >
+        <nav class="navigation" aria-label="주 메뉴">
 
             ${navigationHtml}
 
@@ -233,10 +208,6 @@ function renderSidebar(page) {
 }
 
 
-// ============================================
-// Header
-// ============================================
-
 function renderHeader(page) {
 
     const header =
@@ -247,16 +218,10 @@ function renderHeader(page) {
         <div class="header-page">
 
             <span class="header-page-label">
-
                 ORBIT-Lab
-
             </span>
 
-            <span class="header-separator">
-
-                /
-
-            </span>
+            <span class="header-separator">/</span>
 
             <span class="header-page-title"></span>
 
@@ -264,26 +229,13 @@ function renderHeader(page) {
 
         <div class="header-status">
 
-            <span
+            <span id="connection-indicator"
+                  class="status-indicator"
+                  aria-hidden="true"></span>
 
-                id="connection-indicator"
-
-                class="status-indicator"
-
-                aria-hidden="true"
-
-            ></span>
-
-            <span
-
-                id="connection-status"
-
-                role="status"
-
-            >
-
+            <span id="connection-status"
+                  role="status">
                 서버 연결 중...
-
             </span>
 
         </div>
@@ -299,10 +251,6 @@ function renderHeader(page) {
 }
 
 
-// ============================================
-// Footer
-// ============================================
-
 function renderFooter() {
 
     const footer =
@@ -311,25 +259,17 @@ function renderFooter() {
     footer.innerHTML = `
 
         <p>
-
             ORBIT-Lab · 위성 궤도 및 천문 관측 연구 플랫폼
-
         </p>
 
         <p>
-
             Frontend v${CONFIG.FRONTEND_VERSION}
-
         </p>
 
     `;
 
 }
 
-
-// ============================================
-// Page Information
-// ============================================
 
 function renderPageInformation(page) {
 
@@ -347,37 +287,22 @@ function renderPageInformation(page) {
 
     if (description) {
 
-        description.textContent =
-            page.description;
+        description.textContent = page.description;
 
     }
 
 }
 
 
-// ============================================
-// Connection Status
-// ============================================
-
 export function setConnectionStatus(status) {
 
     const indicator =
-        document.getElementById(
-            "connection-indicator"
-        );
+        document.getElementById("connection-indicator");
 
     const label =
-        document.getElementById(
-            "connection-status"
-        );
+        document.getElementById("connection-status");
 
-    indicator.classList.remove(
-
-        "online",
-
-        "offline"
-
-    );
+    indicator.classList.remove("online", "offline");
 
     switch (status) {
 
@@ -385,8 +310,7 @@ export function setConnectionStatus(status) {
 
             indicator.classList.add("online");
 
-            label.textContent =
-                "서버 연결 정상";
+            label.textContent = "서버 연결 정상";
 
             break;
 
@@ -394,31 +318,24 @@ export function setConnectionStatus(status) {
 
             indicator.classList.add("offline");
 
-            label.textContent =
-                "서버 연결 실패";
+            label.textContent = "서버 연결 실패";
 
             break;
 
         default:
 
-            label.textContent =
-                "서버 연결 중...";
+            label.textContent = "서버 연결 중...";
 
     }
 
 }
 
 
-// ============================================
-// Layout Initialization
-// ============================================
-
 export function initializeLayout() {
 
     const page = getCurrentPage();
 
-    document.title =
-        `${page.title} | ORBIT-Lab`;
+    document.title = `${page.title} | ORBIT-Lab`;
 
     renderSidebar(page);
 

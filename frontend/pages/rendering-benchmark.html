@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>렌더링 성능 평가 | ORBIT-Lab</title>
+
+    <link rel="stylesheet"
+          href="https://cesium.com/downloads/cesiumjs/releases/1.124/Build/Cesium/Widgets/widgets.css">
+
+    <link rel="stylesheet" href="/css/common.css">
+    <link rel="stylesheet" href="/css/layout.css">
+    <link rel="stylesheet" href="/css/rendering-benchmark.css">
+
+    <script>
+        window.CESIUM_BASE_URL =
+            "https://cesium.com/downloads/cesiumjs/releases/1.124/Build/Cesium/";
+    </script>
+
+    <script src="https://cesium.com/downloads/cesiumjs/releases/1.124/Build/Cesium/Cesium.js"></script>
+
+    <script type="module" src="/js/main.js"></script>
+
+    <script type="module"
+            src="/js/controllers/renderingBenchmarkController.js"></script>
+</head>
+
+<body>
+
+<div class="app-shell">
+
+    <aside id="app-sidebar" class="sidebar"></aside>
+
+    <div class="workspace">
+
+        <header id="app-header" class="header"></header>
+
+        <main class="main-container">
+
+            <section class="page-heading">
+
+                <p class="eyebrow">
+                    그래픽 성능 연구
+                </p>
+
+                <h1 id="page-title">렌더링 성능 평가</h1>
+
+                <p id="page-description"></p>
+
+            </section>
+
+            <p id="rb-error"
+               class="error-message"
+               role="alert"
+               hidden></p>
+
+            <section class="rb-metrics">
+
+                <article>
+                    <span>진행 실험</span>
+                    <strong id="rb-progress">0 / 39</strong>
+                </article>
+
+                <article>
+                    <span>렌더링 방식</span>
+                    <strong id="rb-method">--</strong>
+                </article>
+
+                <article>
+                    <span>물체 수</span>
+                    <strong id="rb-count">--</strong>
+                </article>
+
+                <article>
+                    <span>최근 평균 FPS</span>
+                    <strong id="rb-fps">--</strong>
+                </article>
+
+            </section>
+
+            <section class="rb-panel">
+
+                <h2>렌더링 성능 벤치마크</h2>
+
+                <p class="rb-note">
+                    실험 중 브라우저 탭을 전환하거나
+                    창 크기를 변경하지 마세요.
+                    동일한 화면 조건에서 성능을 측정합니다.
+                </p>
+
+                <div class="rb-actions">
+
+                    <button id="rb-start"
+                            class="button"
+                            type="button">
+                        전체 실험 시작
+                    </button>
+
+                    <button id="rb-stop"
+                            class="rb-secondary"
+                            type="button"
+                            disabled>
+                        실험 중단
+                    </button>
+
+                    <button id="rb-download"
+                            class="rb-secondary"
+                            type="button"
+                            disabled>
+                        연구 보고서 저장
+                    </button>
+
+                </div>
+
+                <progress id="rb-progress-bar"
+                          max="39"
+                          value="0">
+                </progress>
+
+                <p id="rb-status" role="status">
+                    실험 시작을 기다리고 있습니다.
+                </p>
+
+                <div class="rb-canvas-scroll">
+
+                    <div id="rb-cesium"></div>
+
+                </div>
+
+                <p class="rb-note">
+                    고정 해상도 960 × 540 · 지구 이미지 제외 ·
+                    카메라 고정 · 60초 간격의 실제 SGP4 좌표 사용
+                </p>
+
+            </section>
+
+            <section class="rb-panel">
+
+                <h2>렌더링 실험 결과</h2>
+
+                <div class="rb-table-scroll">
+
+                    <table class="rb-table">
+
+                        <thead>
+                            <tr>
+                                <th>방식</th>
+                                <th>물체</th>
+                                <th>연결선</th>
+                                <th>반복</th>
+                                <th>FPS</th>
+                                <th>P95 (ms)</th>
+                                <th>P99 (ms)</th>
+                                <th>CPU (ms)</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="rb-results"></tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+            <section class="rb-panel">
+
+                <h2>물체 규모별 성능 비교</h2>
+
+                <div class="rb-table-scroll">
+
+                    <table class="rb-table">
+
+                        <thead>
+                            <tr>
+                                <th>물체 수</th>
+                                <th>Entity FPS</th>
+                                <th>Primitive FPS</th>
+                                <th>FPS 비율</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="rb-comparison"></tbody>
+
+                    </table>
+
+                </div>
+
+                <p id="rb-api-result" class="rb-note">--</p>
+                <p id="rb-line-result" class="rb-note">--</p>
+
+            </section>
+
+            <p class="rb-note">
+                FPS와 프레임 간격은 브라우저 렌더링 루프에서
+                측정합니다. 모니터 주사율과 브라우저 스케줄링의
+                영향을 받으며 순수 GPU 실행 시간은 아닙니다.
+                JavaScript 힙 메모리는 지원 환경에서만 수집합니다.
+            </p>
+
+        </main>
+
+        <footer id="app-footer" class="footer"></footer>
+
+    </div>
+
+</div>
+
+</body>
+
+</html>

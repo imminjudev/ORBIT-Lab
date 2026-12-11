@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.20)
 
-project(ORBIT_Lab_LargeScale VERSION 0.4.0 LANGUAGES CXX)
+project(ORBIT_Lab_LargeScale VERSION 0.5.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -33,12 +33,19 @@ add_executable(
     parallel_collision_main.cpp
 )
 
+add_executable(
+    astronomy_benchmark_engine
+    astronomy_benchmark_main.cpp
+)
+
 foreach(target
     large_scale_engine
     accuracy_engine
     collision_benchmark_engine
     parallel_collision_engine
+    astronomy_benchmark_engine
 )
+
     target_link_libraries(
         ${target} PRIVATE orbit_core
     )
@@ -55,4 +62,5 @@ foreach(target
             -Wpedantic
         )
     endif()
+
 endforeach()

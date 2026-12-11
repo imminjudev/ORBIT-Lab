@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.20)
 
-project(ORBIT_Lab_LargeScale VERSION 0.2.0 LANGUAGES CXX)
+project(ORBIT_Lab_LargeScale VERSION 0.3.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -23,20 +23,23 @@ add_executable(
     accuracy_main.cpp
 )
 
-target_link_libraries(
-    large_scale_engine PRIVATE orbit_core
+add_executable(
+    collision_benchmark_engine
+    collision_benchmark_main.cpp
 )
 
-target_link_libraries(
-    accuracy_engine PRIVATE orbit_core
+foreach(target
+    large_scale_engine
+    accuracy_engine
+    collision_benchmark_engine
 )
+    target_link_libraries(
+        ${target} PRIVATE orbit_core
+    )
 
-foreach(target large_scale_engine accuracy_engine)
     if(MSVC)
         target_compile_options(
-            ${target} PRIVATE
-            /W4
-            /utf-8
+            ${target} PRIVATE /W4 /utf-8
         )
     else()
         target_compile_options(

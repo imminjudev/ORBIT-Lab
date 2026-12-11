@@ -1,0 +1,8 @@
+﻿noradId,cppFailures,referenceFailures,cppFirstError,referenceFirstError,cppFirstFailureOffset,referenceFirstFailureOffset,referenceErrorDescription,allStatusesIdentical
+29771,129,129,6,6,70140,70140,mrt is less than 1.0 which indicates the satellite has decayed,True
+35381,1441,1441,6,6,0,0,mrt is less than 1.0 which indicates the satellite has decayed,True
+60630,1441,1441,6,6,0,0,mrt is less than 1.0 which indicates the satellite has decayed,True
+61745,1426,1426,6,6,0,0,mrt is less than 1.0 which indicates the satellite has decayed,True
+61776,1441,1441,6,6,0,0,mrt is less than 1.0 which indicates the satellite has decayed,True
+67587,1441,1441,6,6,0,0,mrt is less than 1.0 which indicates the satellite has decayed,True
+68293,1441,1441,1,1,0,0,mean eccentricity is outside the range 0.0 to 1.0,True

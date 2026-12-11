@@ -1,93 +1,195 @@
+
 <!DOCTYPE html>
 <html lang="ko">
-
 <head>
-
     <meta charset="UTF-8">
-
-    <meta
-        name="viewport"
-        content="width=device-width, initial-scale=1.0"
-    >
-
-    <title>ORBIT-Lab</title>
-
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>분석 결과 | ORBIT-Lab</title>
     <link rel="stylesheet" href="/css/common.css">
     <link rel="stylesheet" href="/css/layout.css">
-
-    <script type="module" src="/js/main.js"></script>
-
+    <link rel="stylesheet" href="/css/results.css">
 </head>
-
 <body>
+<div class="app-shell">
+    <aside id="app-sidebar" class="sidebar"></aside>
+    <div class="workspace">
+        <header id="app-header" class="header"></header>
 
-    <div class="app-shell">
+        <main class="main-container">
+            <div class="page-heading">
+                <h1 class="page-title">분석 결과 대시보드</h1>
+                <p class="page-description">
+                    위성에 의한 천문 관측 간섭 및 관측 일정 최적화 결과를 분석합니다.
+                </p>
+            </div>
 
-        <aside
-            id="app-sidebar"
-            class="sidebar"
-        ></aside>
+            <div id="result-list-error" class="result-error" role="alert" hidden></div>
 
-        <div class="workspace">
+            <section class="result-panel">
+                <div class="result-panel-header">
+                    <h2>분석 결과 목록</h2>
+                    <button id="refresh-results" class="result-button">새로고침</button>
+                </div>
 
-            <header
-                id="app-header"
-                class="header"
-            ></header>
+                <div class="result-filter-bar">
+                    <label>
+                        분석 유형
+                        <select id="result-type-filter">
+                            <option value="">전체 유형</option>
+                            <option value="ORBIT_PROPAGATION">궤도 전파</option>
+                            <option value="SATELLITE_OBSERVATION">위성 관측</option>
+                            <option value="COLLISION_ANALYSIS">충돌 분석</option>
+                            <option value="ASTRONOMY_INTERFERENCE">천문 관측 간섭</option>
+                        </select>
+                    </label>
+                    <label>
+                        페이지 크기
+                        <select id="result-page-size">
+                            <option value="10">10개</option>
+                            <option value="20" selected>20개</option>
+                            <option value="50">50개</option>
+                            <option value="100">100개</option>
+                        </select>
+                    </label>
+                </div>
 
-            <main class="main-container">
+                <p id="result-count" class="result-note">전체 결과: --</p>
 
-                <section class="page-heading">
+                <div class="result-table-wrapper">
+                    <table class="result-table">
+                        <thead>
+                            <tr>
+                                <th>결과 ID</th>
+                                <th>작업 ID</th>
+                                <th>분석 유형</th>
+                                <th>엔진 실행 시간</th>
+                                <th>생성 시각 (UTC)</th>
+                                <th>상세 정보</th>
+                            </tr>
+                        </thead>
+                        <tbody id="result-table-body">
+                            <tr>
+                                <td colspan="6">결과를 불러오는 중입니다.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
 
-                    <h1 id="page-title"></h1>
+                <div class="result-pagination">
+                    <button id="result-previous" class="result-button" disabled>이전</button>
+                    <span id="result-page-information">-- / --</span>
+                    <button id="result-next" class="result-button" disabled>다음</button>
+                </div>
+            </section>
 
-                    <p id="page-description"></p>
+            <p id="result-detail-error" class="result-error" role="alert" hidden></p>
+            <p id="result-loading" class="result-note" hidden>분석 보고서를 불러오는 중입니다.</p>
 
+            <div id="result-dashboard" hidden>
+                <section class="result-panel">
+                    <div class="result-panel-header">
+                        <h2>분석 보고서 정보</h2>
+                        <div class="result-actions">
+                            <a id="result-job-link" class="result-button">작업 정보</a>
+                            <button id="download-report" class="result-button">JSON 다운로드</button>
+                            <button id="close-result" class="result-button">닫기</button>
+                        </div>
+                    </div>
+                    <dl id="report-information" class="result-data-grid"></dl>
                 </section>
 
-                <section class="empty-state">
+                <div id="astronomy-dashboard" hidden>
+                    <p id="optimization-notice" class="result-notice"></p>
 
-                    <div
-                        class="empty-state-symbol"
-                        aria-hidden="true"
-                    >
-                        +
-                    </div>
+                    <section class="result-metric-grid">
+                        <article class="result-metric">
+                            <span>기존 기하학적 간섭률</span>
+                            <strong id="baseline-interference">--</strong>
+                        </article>
+                        <article class="result-metric">
+                            <span>최적화 기하학적 간섭률</span>
+                            <strong id="recommended-interference">--</strong>
+                        </article>
+                        <article class="result-metric">
+                            <span>기하학적 간섭 감소율</span>
+                            <strong id="interference-reduction">--</strong>
+                        </article>
+                        <article class="result-metric">
+                            <span>목적함수 개선율</span>
+                            <strong id="objective-improvement">--</strong>
+                        </article>
+                        <article class="result-metric">
+                            <span>유효 후보 일정</span>
+                            <strong id="eligible-candidates">--</strong>
+                        </article>
+                        <article class="result-metric">
+                            <span>추천 관측 지연 시간</span>
+                            <strong id="recommended-delay">--</strong>
+                        </article>
+                    </section>
 
-                    <h2>
-                        기능 구현 예정
-                    </h2>
-
-                    <p>
-                        현재 해당 페이지의 기본 구조를 구성했습니다.
-                        데이터 조회 및 분석 기능은 이후 개발 단계에서
-                        추가될 예정입니다.
+                    <p class="result-note">
+                        기하학적 간섭률은 총 노출 시간 중 위성이 관측 시야와
+                        중첩되는 시간의 비율이며 실제 이미지 손상률을 의미하지 않습니다.
                     </p>
 
-                    <a href="/" class="button">
-                        대시보드로 이동
-                    </a>
+                    <section class="result-panel">
+                        <h2>기존 일정 및 최적화 일정 비교</h2>
+                        <div class="result-table-wrapper">
+                            <table class="result-table">
+                                <thead>
+                                    <tr>
+                                        <th>분석 항목</th>
+                                        <th>기존 일정</th>
+                                        <th>최적화 일정</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="schedule-comparison-body"></tbody>
+                            </table>
+                        </div>
+                    </section>
 
+                    <section class="result-panel">
+                        <h2>최적화 개선 지표</h2>
+                        <dl id="comparison-information" class="result-data-grid"></dl>
+                    </section>
+
+                    <section class="result-panel">
+                        <h2>최적화 탐색 결과</h2>
+                        <dl id="optimization-information" class="result-data-grid"></dl>
+                    </section>
+
+                    <section class="result-panel">
+                        <h2>계산 성능</h2>
+                        <dl id="performance-information" class="result-data-grid"></dl>
+                        <p class="result-note">
+                            C++ 엔진 내부 계산 시간은 서버의 작업 대기 및 전체 처리 시간과 구분됩니다.
+                        </p>
+                    </section>
+
+                    <section class="result-panel">
+                        <h2>분석 데이터 품질</h2>
+                        <dl id="quality-information" class="result-data-grid"></dl>
+                        <h3>분석 경고</h3>
+                        <ul id="quality-warnings" class="result-warnings"></ul>
+                    </section>
+                </div>
+
+                <section class="result-panel">
+                    <h2>원본 분석 보고서</h2>
+                    <details>
+                        <summary>JSON Report 확인</summary>
+                        <pre id="raw-report" class="result-json"></pre>
+                    </details>
                 </section>
+            </div>
+        </main>
 
-                <p
-                    id="error-message"
-                    class="error-message"
-                    role="alert"
-                    hidden
-                ></p>
-
-            </main>
-
-            <footer
-                id="app-footer"
-                class="footer"
-            ></footer>
-
-        </div>
-
+        <footer id="app-footer" class="footer"></footer>
     </div>
+</div>
 
+<script type="module" src="/js/main.js"></script>
+<script type="module" src="/js/controllers/resultController.js"></script>
 </body>
-
 </html>

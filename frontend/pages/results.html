@@ -8,14 +8,13 @@
     <link rel="stylesheet" href="/css/layout.css">
     <link rel="stylesheet" href="/css/results.css">
     <link rel="stylesheet" href="/css/charts.css">
+    <link rel="stylesheet" href="/css/schedule.css">
 </head>
 <body>
 <div class="app-shell">
     <aside id="app-sidebar" class="sidebar"></aside>
-
     <div class="workspace">
         <header id="app-header" class="header"></header>
-
         <main class="main-container">
             <div class="page-heading">
                 <h1 class="page-title">분석 결과 대시보드</h1>
@@ -43,7 +42,6 @@
                             <option value="ASTRONOMY_INTERFERENCE">천문 관측 간섭</option>
                         </select>
                     </label>
-
                     <label>
                         페이지 크기
                         <select id="result-page-size">
@@ -78,13 +76,9 @@
                 </div>
 
                 <div class="result-pagination">
-                    <button id="result-previous" class="result-button" disabled>
-                        이전
-                    </button>
+                    <button id="result-previous" class="result-button" disabled>이전</button>
                     <span id="result-page-information">-- / --</span>
-                    <button id="result-next" class="result-button" disabled>
-                        다음
-                    </button>
+                    <button id="result-next" class="result-button" disabled>다음</button>
                 </div>
             </section>
 
@@ -99,15 +93,10 @@
                         <h2>분석 보고서 정보</h2>
                         <div class="result-actions">
                             <a id="result-job-link" class="result-button">작업 정보</a>
-                            <button id="download-report" class="result-button">
-                                JSON 다운로드
-                            </button>
-                            <button id="close-result" class="result-button">
-                                닫기
-                            </button>
+                            <button id="download-report" class="result-button">JSON 다운로드</button>
+                            <button id="close-result" class="result-button">닫기</button>
                         </div>
                     </div>
-
                     <dl id="report-information" class="result-data-grid"></dl>
                 </section>
 
@@ -119,27 +108,22 @@
                             <span>기존 기하학적 간섭률</span>
                             <strong id="baseline-interference">--</strong>
                         </article>
-
                         <article class="result-metric">
                             <span>최적화 기하학적 간섭률</span>
                             <strong id="recommended-interference">--</strong>
                         </article>
-
                         <article class="result-metric">
                             <span>기하학적 간섭 감소율</span>
                             <strong id="interference-reduction">--</strong>
                         </article>
-
                         <article class="result-metric">
                             <span>목적함수 개선율</span>
                             <strong id="objective-improvement">--</strong>
                         </article>
-
                         <article class="result-metric">
                             <span>유효 후보 일정</span>
                             <strong id="eligible-candidates">--</strong>
                         </article>
-
                         <article class="result-metric">
                             <span>추천 관측 지연 시간</span>
                             <strong id="recommended-delay">--</strong>
@@ -153,88 +137,59 @@
 
                     <section id="result-charts" class="result-panel" hidden>
                         <h2>분석 결과 시각화</h2>
-
                         <p id="chart-error" class="result-error" role="alert" hidden></p>
 
                         <div class="result-chart-grid">
                             <article class="result-chart-card">
                                 <h3>기하학적 간섭률 비교</h3>
-
                                 <p class="result-chart-description">
                                     전체 노출 시간 중 위성이 관측 시야와 중첩되는
                                     시간의 비율을 비교합니다.
                                 </p>
-
                                 <div class="result-chart-canvas">
-                                    <canvas id="geometric-chart"
-                                            role="img"
-                                            aria-label="기하학적 간섭률 비교 차트">
-                                    </canvas>
+                                    <canvas id="geometric-chart" role="img"
+                                            aria-label="기하학적 간섭률 비교 차트"></canvas>
                                 </div>
-
-                                <div id="geometric-chart-summary"
-                                     class="result-chart-summary">
-                                </div>
+                                <div id="geometric-chart-summary" class="result-chart-summary"></div>
                             </article>
 
                             <article class="result-chart-card">
                                 <h3>밝기 간섭률 비교</h3>
-
                                 <p class="result-chart-description">
                                     설정된 밝기 조건에 따른 위성 간섭 시간의
                                     비율을 비교합니다.
                                 </p>
-
                                 <div class="result-chart-canvas">
-                                    <canvas id="brightness-chart"
-                                            role="img"
-                                            aria-label="밝기 간섭률 비교 차트">
-                                    </canvas>
+                                    <canvas id="brightness-chart" role="img"
+                                            aria-label="밝기 간섭률 비교 차트"></canvas>
                                 </div>
-
-                                <div id="brightness-chart-summary"
-                                     class="result-chart-summary">
-                                </div>
+                                <div id="brightness-chart-summary" class="result-chart-summary"></div>
                             </article>
 
                             <article class="result-chart-card">
                                 <h3>최적화 후보 평가</h3>
-
                                 <p class="result-chart-description">
-                                    최적화 과정에서 평가된 후보 일정과 관측 조건을
+                                    평가된 후보 일정과 관측 조건을
                                     만족하거나 충족하지 못한 후보 수입니다.
                                 </p>
-
                                 <div class="result-chart-canvas">
-                                    <canvas id="candidate-chart"
-                                            role="img"
-                                            aria-label="최적화 후보 평가 차트">
-                                    </canvas>
+                                    <canvas id="candidate-chart" role="img"
+                                            aria-label="최적화 후보 평가 차트"></canvas>
                                 </div>
-
-                                <div id="candidate-chart-summary"
-                                     class="result-chart-summary">
-                                </div>
+                                <div id="candidate-chart-summary" class="result-chart-summary"></div>
                             </article>
 
                             <article class="result-chart-card">
                                 <h3>계산 성능 분석</h3>
-
                                 <p class="result-chart-description">
                                     C++ 엔진에서 기록한 분석 단계별 계산 시간입니다.
                                     각 시간은 합산하지 않고 개별적으로 비교합니다.
                                 </p>
-
                                 <div class="result-chart-canvas">
-                                    <canvas id="performance-chart"
-                                            role="img"
-                                            aria-label="계산 성능 분석 차트">
-                                    </canvas>
+                                    <canvas id="performance-chart" role="img"
+                                            aria-label="계산 성능 분석 차트"></canvas>
                                 </div>
-
-                                <div id="performance-chart-summary"
-                                     class="result-chart-summary">
-                                </div>
+                                <div id="performance-chart-summary" class="result-chart-summary"></div>
                             </article>
                         </div>
 
@@ -244,9 +199,129 @@
                         </p>
                     </section>
 
+                    <section id="observation-schedule" class="result-panel" hidden>
+                        <h2>관측 일정 시각화</h2>
+                        <p class="result-note">
+                            기존 관측 일정과 추천 관측 일정을 동일한 UTC 시간축에서 비교합니다.
+                        </p>
+                        <p id="schedule-notice" class="result-notice" hidden></p>
+
+                        <div class="schedule-summary-grid">
+                            <article class="schedule-summary-card">
+                                <span>기존 관측 시작 (UTC)</span>
+                                <strong id="schedule-baseline-start">--</strong>
+                            </article>
+                            <article class="schedule-summary-card">
+                                <span>추천 관측 시작 (UTC)</span>
+                                <strong id="schedule-recommended-start">--</strong>
+                            </article>
+                            <article class="schedule-summary-card">
+                                <span>추천 관측 지연 시간</span>
+                                <strong id="schedule-delay">--</strong>
+                            </article>
+                            <article class="schedule-summary-card">
+                                <span>추천 노출 횟수</span>
+                                <strong id="schedule-exposure-count">--</strong>
+                            </article>
+                            <article class="schedule-summary-card">
+                                <span>추천 총 노출 시간</span>
+                                <strong id="schedule-total-exposure">--</strong>
+                            </article>
+                            <article class="schedule-summary-card">
+                                <span>추천 전체 관측 구간</span>
+                                <strong id="schedule-total-window">--</strong>
+                            </article>
+                        </div>
+
+                        <p class="result-note">
+                            시작 시각으로부터 계산한 일정 이동 시간:
+                            <strong id="schedule-calculated-delay">--</strong>
+                        </p>
+
+                        <div id="schedule-timeline" hidden>
+                            <h3>관측 타임라인 (UTC)</h3>
+
+                            <div class="schedule-legend">
+                                <div class="schedule-legend-item">
+                                    <span class="schedule-legend-color schedule-legend-baseline"></span>
+                                    기존 관측 구간
+                                </div>
+                                <div class="schedule-legend-item">
+                                    <span class="schedule-legend-color schedule-legend-recommended"></span>
+                                    추천 관측 구간
+                                </div>
+                                <div class="schedule-legend-item">
+                                    <span class="schedule-legend-color schedule-legend-exposure"></span>
+                                    추천 개별 노출
+                                </div>
+                            </div>
+
+                            <div class="schedule-range-information">
+                                <span>
+                                    시간축 시작:
+                                    <strong id="schedule-range-start">--</strong>
+                                </span>
+                                <span>
+                                    시간축 종료:
+                                    <strong id="schedule-range-end">--</strong>
+                                </span>
+                            </div>
+
+                            <div class="schedule-timeline-wrapper">
+                                <div class="schedule-timeline-inner">
+                                    <div class="schedule-timeline-row">
+                                        <div class="schedule-timeline-label">시간축 (UTC)</div>
+                                        <div id="schedule-time-axis" class="schedule-axis"></div>
+                                    </div>
+                                    <div class="schedule-timeline-row">
+                                        <div class="schedule-timeline-label">기존 일정</div>
+                                        <div id="schedule-baseline-track" class="schedule-track"></div>
+                                    </div>
+                                    <div class="schedule-timeline-row">
+                                        <div class="schedule-timeline-label">추천 일정</div>
+                                        <div id="schedule-recommended-track" class="schedule-track"></div>
+                                    </div>
+                                    <div class="schedule-timeline-row">
+                                        <div class="schedule-timeline-label">추천 노출 구간</div>
+                                        <div id="schedule-exposure-track" class="schedule-track"></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <p class="result-note">
+                                전체 관측 구간에는 개별 노출 사이의 대기 시간이 포함될 수 있습니다.
+                                실제 노출 구간은 진한 파란색으로 표시됩니다.
+                                각 구간에 마우스를 올리면 상세 시간을 확인할 수 있습니다.
+                            </p>
+                        </div>
+
+                        <h3>추천 관측 일정 상세</h3>
+                        <p id="schedule-exposure-table-count" class="result-note">추천 노출 구간: --</p>
+
+                        <div class="result-table-wrapper schedule-exposure-table">
+                            <table class="result-table">
+                                <thead>
+                                    <tr>
+                                        <th>노출 인덱스</th>
+                                        <th>노출 ID</th>
+                                        <th>천체 ID</th>
+                                        <th>시작 시각 (UTC)</th>
+                                        <th>종료 시각 (UTC)</th>
+                                        <th>지속 시간</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="schedule-exposure-body"></tbody>
+                            </table>
+                        </div>
+
+                        <p class="result-note">
+                            타임라인은 분석 보고서에 저장된 관측 일정을 표시합니다.
+                            위성 간섭 발생 구간 자체를 나타내지는 않습니다.
+                        </p>
+                    </section>
+
                     <section class="result-panel">
                         <h2>기존 일정 및 최적화 일정 비교</h2>
-
                         <div class="result-table-wrapper">
                             <table class="result-table">
                                 <thead>
@@ -273,9 +348,7 @@
 
                     <section class="result-panel">
                         <h2>계산 성능</h2>
-
                         <dl id="performance-information" class="result-data-grid"></dl>
-
                         <p class="result-note">
                             C++ 엔진 내부 계산 시간은 서버의 작업 대기 및
                             전체 처리 시간과 구분됩니다.
@@ -285,7 +358,6 @@
                     <section class="result-panel">
                         <h2>분석 데이터 품질</h2>
                         <dl id="quality-information" class="result-data-grid"></dl>
-
                         <h3>분석 경고</h3>
                         <ul id="quality-warnings" class="result-warnings"></ul>
                     </section>
@@ -293,7 +365,6 @@
 
                 <section class="result-panel">
                     <h2>원본 분석 보고서</h2>
-
                     <details>
                         <summary>JSON Report 확인</summary>
                         <pre id="raw-report" class="result-json"></pre>

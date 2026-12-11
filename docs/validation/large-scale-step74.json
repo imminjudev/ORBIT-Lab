@@ -1,0 +1,21 @@
+{
+  "project": "ORBIT-Lab",
+  "step": 74,
+  "schemaVersion": "1.0.0",
+  "datasetSha256": "D3B9B7B83E6622DBCDABE70391581341BBC2A2BC903CB25EF1D633C5F9A4A65D",
+  "engineSha256": "6D85A6277D52703D5DB1311A39099335487D62DFBECCC8E8346C55CCD9049B7F",
+  "positionSha256": "CD3AED1B213213C9B4B9E0EBF021300A31813FBB514128805E3983BE633156AA",
+  "catalogSha256": "51F135C173779D480BC8E47B1F1107D683CB5FAB24B49384DA37536FAA2177F0",
+  "startUtc": "2026-12-11T04:41:29Z",
+  "objects": 32652,
+  "frames": 1441,
+  "stepSeconds": 60,
+  "durationSeconds": 86400,
+  "frameBytes": 783648,
+  "positionBytes": 1129236768,
+  "validStates": 47042772,
+  "invalidStates": 8760,
+  "previousFailureCountReproduced": true,
+  "dataValidationPassed": true,
+  "renderingPerformanceValidated": false
+}

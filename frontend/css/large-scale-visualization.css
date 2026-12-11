@@ -1,0 +1,382 @@
+/* Summary Metrics */
+
+.ls-metrics {
+
+    display: grid;
+
+    grid-template-columns:
+        repeat(4, minmax(0, 1fr));
+
+    gap: 12px;
+
+    margin-bottom: 20px;
+
+}
+
+.ls-metrics article,
+.ls-panel {
+
+    background: var(--color-surface);
+
+    border: 1px solid var(--color-border);
+
+    border-radius: 10px;
+
+    min-width: 0;
+
+}
+
+.ls-metrics article {
+
+    padding: 16px;
+
+}
+
+.ls-metrics span {
+
+    display: block;
+
+    font-size: 0.78rem;
+
+    color: var(--color-text-secondary);
+
+}
+
+.ls-metrics strong {
+
+    font-size: 1.55rem;
+
+    font-variant-numeric: tabular-nums;
+
+    color: var(--color-primary);
+
+}
+
+
+/* Visualization Layout */
+
+.ls-grid {
+
+    display: grid;
+
+    grid-template-columns:
+        minmax(0, 1fr) 260px;
+
+    gap: 16px;
+
+}
+
+.ls-heading {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    gap: 8px;
+
+    padding: 14px 16px;
+
+}
+
+.ls-heading h2,
+.ls-info h2 {
+
+    font-size: 1rem;
+
+}
+
+
+/* Cesium Container */
+
+#ls-cesium {
+
+    position: relative;
+
+    width: 100%;
+
+    height: clamp(340px, 58vh, 700px);
+
+    background: #f1f5f9;
+
+    overflow: hidden;
+
+}
+
+
+/* Playback Controls */
+
+.ls-controls {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 8px;
+
+    flex-wrap: wrap;
+
+    padding: 12px 16px;
+
+}
+
+.ls-secondary,
+.ls-controls select {
+
+    background: #ffffff;
+
+    border: 1px solid var(--color-border);
+
+    border-radius: 6px;
+
+    padding: 8px 12px;
+
+    color: var(--color-text);
+
+}
+
+
+/* Timeline */
+
+.ls-timeline {
+
+    padding: 12px 16px;
+
+    border-top: 1px solid var(--color-border);
+
+    font-size: 0.82rem;
+
+}
+
+.ls-timeline strong {
+
+    display: block;
+
+    font-size: 1rem;
+
+    overflow-wrap: anywhere;
+
+}
+
+#ls-slider {
+
+    width: 100%;
+
+    accent-color: var(--color-primary);
+
+    margin: 12px 0;
+
+}
+
+.ls-between {
+
+    display: flex;
+
+    justify-content: space-between;
+
+    gap: 8px;
+
+    flex-wrap: wrap;
+
+    color: var(--color-text-secondary);
+
+}
+
+#ls-status {
+
+    color: var(--color-text-secondary);
+
+    margin-top: 6px;
+
+}
+
+
+/* Information Sidebar */
+
+.ls-sidebar {
+
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 12px;
+
+    min-width: 0;
+
+}
+
+.ls-info {
+
+    padding: 16px;
+
+}
+
+.ls-info h2 {
+
+    margin-bottom: 12px;
+
+}
+
+.ls-info label {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 8px;
+
+    margin: 8px 0;
+
+    font-size: 0.82rem;
+
+    cursor: pointer;
+
+}
+
+.ls-info label span {
+
+    margin-left: auto;
+
+    font-variant-numeric: tabular-nums;
+
+}
+
+.ls-info input {
+
+    accent-color: var(--color-primary);
+
+}
+
+
+/* Object Type Legend */
+
+.ls-dot {
+
+    width: 9px;
+
+    height: 9px;
+
+    border-radius: 50%;
+
+    display: inline-block;
+
+    flex-shrink: 0;
+
+}
+
+.payload {
+
+    background: #2563eb;
+
+}
+
+.debris {
+
+    background: #64748b;
+
+}
+
+.rocket {
+
+    background: #1f2937;
+
+}
+
+.unknown {
+
+    background: #94a3b8;
+
+}
+
+
+/* Selected Object Details */
+
+.ls-info dl {
+
+    display: grid;
+
+    grid-template-columns: 1fr;
+
+    gap: 3px;
+
+}
+
+.ls-info dt {
+
+    color: var(--color-text-secondary);
+
+    font-size: 0.75rem;
+
+}
+
+.ls-info dd {
+
+    font-size: 0.86rem;
+
+    font-weight: 600;
+
+    overflow-wrap: anywhere;
+
+    margin-bottom: 8px;
+
+}
+
+.ls-note {
+
+    color: var(--color-text-secondary);
+
+    font-size: 0.78rem;
+
+    line-height: 1.7;
+
+    margin-top: 12px;
+
+    overflow-wrap: anywhere;
+
+}
+
+
+/* Responsive Layout */
+
+@media (max-width: 1100px) {
+
+    .ls-grid {
+
+        grid-template-columns: 1fr;
+
+    }
+
+    .ls-sidebar {
+
+        display: grid;
+
+        grid-template-columns:
+            repeat(3, minmax(0, 1fr));
+
+    }
+
+}
+
+@media (max-width: 650px) {
+
+    .ls-metrics {
+
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+
+    }
+
+    .ls-sidebar {
+
+        grid-template-columns: 1fr;
+
+    }
+
+    .ls-heading {
+
+        flex-wrap: wrap;
+
+    }
+
+}

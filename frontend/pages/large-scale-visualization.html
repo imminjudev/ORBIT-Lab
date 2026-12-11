@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>대규모 궤도 시각화 | ORBIT-Lab</title>
+
+    <link
+        rel="stylesheet"
+        href="https://cesium.com/downloads/cesiumjs/releases/1.124/Build/Cesium/Widgets/widgets.css"
+    >
+
+    <link rel="stylesheet" href="/css/common.css">
+    <link rel="stylesheet" href="/css/layout.css">
+
+    <link
+        rel="stylesheet"
+        href="/css/large-scale-visualization.css"
+    >
+
+    <script>
+        window.CESIUM_BASE_URL =
+            "https://cesium.com/downloads/cesiumjs/releases/1.124/Build/Cesium/";
+    </script>
+
+    <script
+        src="https://cesium.com/downloads/cesiumjs/releases/1.124/Build/Cesium/Cesium.js"
+    ></script>
+
+    <script
+        type="module"
+        src="/js/main.js"
+    ></script>
+
+    <script
+        type="module"
+        src="/js/controllers/largeScaleVisualizationController.js"
+    ></script>
+
+</head>
+
+<body>
+
+    <div class="app-shell">
+
+        <aside
+            id="app-sidebar"
+            class="sidebar"
+        ></aside>
+
+        <div class="workspace">
+
+            <header
+                id="app-header"
+                class="header"
+            ></header>
+
+            <main
+                class="main-container"
+                id="large-scale-page"
+            >
+
+                <section class="page-heading">
+
+                    <p class="eyebrow">
+                        대규모 위성 궤도 연구
+                    </p>
+
+                    <h1 id="page-title">
+                        대규모 궤도 시각화
+                    </h1>
+
+                    <p id="page-description">
+                        SGP4 예측 결과를
+                        3차원 지구에 표시합니다.
+                    </p>
+
+                </section>
+
+                <p
+                    id="ls-error"
+                    class="error-message"
+                    role="alert"
+                    hidden
+                ></p>
+
+                <!-- Summary Metrics -->
+
+                <section
+                    class="ls-metrics"
+                    aria-label="시각화 현황"
+                >
+
+                    <article>
+                        <span>전체 물체</span>
+                        <strong id="ls-total">--</strong>
+                    </article>
+
+                    <article>
+                        <span>유효 위치</span>
+                        <strong id="ls-valid">--</strong>
+                    </article>
+
+                    <article>
+                        <span>표시 물체</span>
+                        <strong id="ls-visible">--</strong>
+                    </article>
+
+                    <article>
+                        <span>렌더링 FPS</span>
+                        <strong id="ls-fps">--</strong>
+                    </article>
+
+                </section>
+
+
+                <!-- Visualization Workspace -->
+
+                <div class="ls-grid">
+
+                    <section class="ls-panel ls-globe">
+
+                        <div class="ls-heading">
+
+                            <h2>3D 궤도 분포</h2>
+
+                            <button
+                                type="button"
+                                id="ls-reset-camera"
+                                class="ls-secondary"
+                                disabled
+                            >
+                                시점 초기화
+                            </button>
+
+                        </div>
+
+                        <div
+                            id="ls-cesium"
+                            aria-label="우주 물체 3차원 지도"
+                        ></div>
+
+
+                        <!-- Playback Controls -->
+
+                        <div class="ls-controls">
+
+                            <button
+                                type="button"
+                                class="button"
+                                id="ls-play"
+                                disabled
+                            >
+                                재생
+                            </button>
+
+                            <button
+                                type="button"
+                                class="ls-secondary"
+                                id="ls-pause"
+                                disabled
+                            >
+                                일시정지
+                            </button>
+
+                            <button
+                                type="button"
+                                class="ls-secondary"
+                                id="ls-first"
+                                disabled
+                            >
+                                처음으로
+                            </button>
+
+                            <label for="ls-speed">
+                                속도
+                            </label>
+
+                            <select
+                                id="ls-speed"
+                                disabled
+                            >
+
+                                <option value="60">
+                                    60배
+                                </option>
+
+                                <option
+                                    value="120"
+                                    selected
+                                >
+                                    120배
+                                </option>
+
+                                <option value="600">
+                                    600배
+                                </option>
+
+                                <option value="1200">
+                                    1,200배
+                                </option>
+
+                            </select>
+
+                        </div>
+
+
+                        <!-- Timeline -->
+
+                        <div class="ls-timeline">
+
+                            <label for="ls-slider">
+                                시뮬레이션 시간 (UTC)
+                            </label>
+
+                            <strong id="ls-time">--</strong>
+
+                            <input
+                                id="ls-slider"
+                                type="range"
+                                min="0"
+                                max="1440"
+                                step="1"
+                                value="0"
+                                disabled
+                            >
+
+                            <div class="ls-between">
+
+                                <span id="ls-frame">
+                                    --
+                                </span>
+
+                                <span id="ls-fetch">
+                                    --
+                                </span>
+
+                            </div>
+
+                            <p
+                                id="ls-status"
+                                role="status"
+                            >
+                                데이터를 불러오는 중입니다.
+                            </p>
+
+                        </div>
+
+                    </section>
+
+
+                    <!-- Information Sidebar -->
+
+                    <aside class="ls-sidebar">
+
+                        <section class="ls-panel ls-info">
+
+                            <h2>물체 유형 필터</h2>
+
+                            <label>
+
+                                <input
+                                    type="checkbox"
+                                    data-type="PAYLOAD"
+                                    checked
+                                    disabled
+                                >
+
+                                <i class="ls-dot payload"></i>
+
+                                위성
+
+                                <span id="ls-count-PAYLOAD">
+                                    --
+                                </span>
+
+                            </label>
+
+                            <label>
+
+                                <input
+                                    type="checkbox"
+                                    data-type="DEBRIS"
+                                    checked
+                                    disabled
+                                >
+
+                                <i class="ls-dot debris"></i>
+
+                                우주 파편
+
+                                <span id="ls-count-DEBRIS">
+                                    --
+                                </span>
+
+                            </label>
+
+                            <label>
+
+                                <input
+                                    type="checkbox"
+                                    data-type="ROCKET BODY"
+                                    checked
+                                    disabled
+                                >
+
+                                <i class="ls-dot rocket"></i>
+
+                                로켓 잔해
+
+                                <span id="ls-count-ROCKET">
+                                    --
+                                </span>
+
+                            </label>
+
+                            <label>
+
+                                <input
+                                    type="checkbox"
+                                    data-type="UNKNOWN"
+                                    checked
+                                    disabled
+                                >
+
+                                <i class="ls-dot unknown"></i>
+
+                                기타
+
+                                <span id="ls-count-UNKNOWN">
+                                    --
+                                </span>
+
+                            </label>
+
+                        </section>
+
+
+                        <!-- Selected Object -->
+
+                        <section class="ls-panel ls-info">
+
+                            <h2>선택 물체</h2>
+
+                            <dl>
+
+                                <dt>이름</dt>
+
+                                <dd id="ls-selected-name">
+                                    --
+                                </dd>
+
+                                <dt>NORAD ID</dt>
+
+                                <dd id="ls-selected-id">
+                                    --
+                                </dd>
+
+                                <dt>유형</dt>
+
+                                <dd id="ls-selected-type">
+                                    --
+                                </dd>
+
+                                <dt>타원체 기준 고도</dt>
+
+                                <dd id="ls-selected-altitude">
+                                    --
+                                </dd>
+
+                            </dl>
+
+                            <p class="ls-note">
+                                지도에서 점을 클릭하면
+                                정보를 확인할 수 있습니다.
+                            </p>
+
+                        </section>
+
+
+                        <!-- Dataset Information -->
+
+                        <section class="ls-panel ls-info">
+
+                            <h2>데이터 정보</h2>
+
+                            <dl>
+
+                                <dt>전체 프레임</dt>
+
+                                <dd id="ls-frames">--</dd>
+
+                                <dt>샘플 간격</dt>
+
+                                <dd id="ls-step">--</dd>
+
+                                <dt>프레임 용량</dt>
+
+                                <dd id="ls-size">--</dd>
+
+                                <dt>전파 실패 물체</dt>
+
+                                <dd id="ls-invalid">--</dd>
+
+                            </dl>
+
+                            <p
+                                class="ls-note"
+                                id="ls-source"
+                            >
+                                --
+                            </p>
+
+                        </section>
+
+                    </aside>
+
+                </div>
+
+                <p class="ls-note">
+
+                    SGP4 예측 위치이며 실시간 관측 위치가
+                    아닙니다. TEME → pseudo-fixed
+                    근사 변환(UT1 ≈ UTC)을 적용합니다.
+
+                    1분 간격의 샘플을 재생하며
+                    샘플 사이를 보간하지 않습니다.
+
+                    전파 실패 물체는 숨깁니다.
+                    표시 물체 수에는 지구 뒤쪽의 물체도
+                    포함됩니다.
+
+                </p>
+
+            </main>
+
+            <footer
+                id="app-footer"
+                class="footer"
+            ></footer>
+
+        </div>
+
+    </div>
+
+</body>
+
+</html>

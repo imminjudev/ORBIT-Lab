@@ -1,6 +1,4 @@
-/* ============================================
-   Application Shell
-   ============================================ */
+/* Application Shell */
 
 .app-shell {
     display: grid;
@@ -16,33 +14,26 @@
     min-height: 100vh;
 }
 
-
-/* ============================================
-   Sidebar
-   ============================================ */
+/* Sidebar */
 
 .sidebar {
     position: sticky;
     top: 0;
-
     display: flex;
     flex-direction: column;
-
     height: 100vh;
+    height: 100dvh;
+    min-width: 0;
     padding: 24px 16px;
-
     background-color: var(--color-surface);
     border-right: 1px solid var(--color-border);
-
     overflow-y: auto;
 }
 
 .brand {
     display: flex;
     flex-direction: column;
-
     padding: 4px 12px 28px;
-
     color: var(--color-text);
 }
 
@@ -58,31 +49,23 @@
 
 .brand-description {
     margin-top: 4px;
-
     color: var(--color-text-secondary);
     font-size: 0.75rem;
 }
 
-
-/* ============================================
-   Navigation
-   ============================================ */
+/* Navigation */
 
 .navigation {
     flex: 1;
-
     display: flex;
     flex-direction: column;
-
     gap: 28px;
 }
 
 .nav-group-title {
     padding: 0 12px;
     margin-bottom: 10px;
-
     color: var(--color-text-secondary);
-
     font-size: 0.75rem;
     font-weight: 600;
 }
@@ -90,26 +73,19 @@
 .nav-list {
     display: flex;
     flex-direction: column;
-
     gap: 4px;
-
     list-style: none;
 }
 
 .nav-link {
     display: flex;
     align-items: center;
-
     gap: 10px;
-
     padding: 10px 12px;
-
     color: var(--color-text-secondary);
     border-radius: var(--radius-small);
-
     font-size: 0.875rem;
     font-weight: 500;
-
     transition:
         color var(--transition-duration),
         background-color var(--transition-duration);
@@ -117,66 +93,65 @@
 
 .nav-link:hover {
     color: var(--color-text);
-
-    background-color:
-        var(--color-surface-hover);
+    background-color: var(--color-surface-hover);
 }
 
 .nav-link.active {
     color: var(--color-primary);
-
-    background-color:
-        var(--color-primary-light);
-
+    background-color: var(--color-primary-light);
     font-weight: 600;
 }
 
 .nav-marker {
     width: 5px;
     height: 5px;
-
     flex-shrink: 0;
-
     border-radius: 50%;
-
-    background-color:
-        var(--color-border);
+    background-color: var(--color-border);
 }
 
 .nav-link.active .nav-marker {
-    background-color:
-        var(--color-primary);
+    background-color: var(--color-primary);
 }
 
 .sidebar-footer {
     margin-top: 32px;
     padding: 16px 12px 0;
-
     color: var(--color-text-secondary);
     border-top: 1px solid var(--color-border);
-
     font-size: 0.7rem;
 }
 
+.mobile-menu-toggle {
+    display: none;
+    min-height: 44px;
+    padding: 10px 14px;
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-small);
+    color: var(--color-primary);
+    font-size: 0.85rem;
+    font-weight: 600;
+}
 
-/* ============================================
-   Header
-   ============================================ */
+.mobile-menu-toggle:hover {
+    background-color: var(--color-primary-light);
+    border-color: var(--color-primary);
+}
+
+/* Header */
 
 .header {
     position: sticky;
     top: 0;
     z-index: 10;
-
     display: flex;
     align-items: center;
     justify-content: space-between;
-
+    flex-wrap: wrap;
     gap: 16px;
-
     min-height: 72px;
     padding: 16px 32px;
-
     background-color: var(--color-surface);
     border-bottom: 1px solid var(--color-border);
 }
@@ -184,54 +159,93 @@
 .header-page {
     display: flex;
     align-items: center;
-
+    flex-wrap: wrap;
+    min-width: 0;
     gap: 12px;
-
     font-size: 0.875rem;
 }
 
-.header-page-label {
-    color: var(--color-text-secondary);
-}
-
+.header-page-label,
 .header-separator {
     color: var(--color-text-secondary);
 }
 
 .header-page-title {
     font-weight: 600;
+    overflow-wrap: anywhere;
 }
 
 .header-status {
     display: flex;
     align-items: center;
-
     gap: 10px;
-
     color: var(--color-text-secondary);
-
     font-size: 0.8rem;
 }
 
+.header-status .status-indicator {
+    flex-shrink: 0;
+}
 
-/* ============================================
-   Main Container
-   ============================================ */
+/* Connection Notice */
+
+.connection-notice {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    padding: 18px 24px;
+    margin: 24px 32px 0;
+    border: 1px solid var(--color-border);
+    border-left: 3px solid var(--color-primary);
+    border-radius: var(--radius-small);
+    background-color: var(--color-surface);
+}
+
+.connection-notice-information {
+    flex: 1;
+    min-width: 0;
+}
+
+.connection-notice-information strong {
+    display: block;
+    margin-bottom: 6px;
+    color: var(--color-text);
+    font-size: 0.875rem;
+}
+
+.connection-notice-information p {
+    color: var(--color-text-secondary);
+    font-size: 0.8rem;
+    line-height: 1.8;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.connection-notice .button {
+    flex-shrink: 0;
+    min-height: 40px;
+    font-size: 0.8rem;
+}
+
+/* Main Container */
 
 .main-container {
     flex: 1;
-
     width: 100%;
+    min-width: 0;
     max-width: 1440px;
-
     margin: 0 auto;
     padding: 40px 32px;
 }
 
+.main-container > section,
+.main-container > div {
+    min-width: 0;
+}
 
-/* ============================================
-   Hero
-   ============================================ */
+/* Hero */
 
 .hero {
     padding: 24px 0 48px;
@@ -239,41 +253,30 @@
 
 .eyebrow {
     margin-bottom: 12px;
-
     color: var(--color-primary);
-
     font-size: 0.8rem;
     font-weight: 600;
 }
 
 .hero h1 {
     font-size: clamp(2rem, 4vw, 3rem);
-
     letter-spacing: -1px;
 }
 
 .hero-description {
     max-width: 760px;
-
     margin-top: 16px;
-
     color: var(--color-text-secondary);
-
     font-size: 0.95rem;
-
     line-height: 1.9;
-
     word-break: keep-all;
+    overflow-wrap: anywhere;
 }
 
-
-/* ============================================
-   Section
-   ============================================ */
+/* Section */
 
 .system-section {
     padding-top: 24px;
-
     border-top: 1px solid var(--color-border);
 }
 
@@ -281,9 +284,8 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-
+    flex-wrap: wrap;
     gap: 16px;
-
     margin-bottom: 24px;
 }
 
@@ -291,62 +293,49 @@
     font-size: 1.2rem;
 }
 
-
-/* ============================================
-   Cards
-   ============================================ */
+/* Cards */
 
 .card-grid {
     display: grid;
-
-    grid-template-columns:
-        repeat(4, minmax(0, 1fr));
-
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 16px;
 }
 
 .card {
+    min-width: 0;
     min-height: 120px;
-
     padding: 24px;
-
     background-color: var(--color-surface);
-
     border: 1px solid var(--color-border);
     border-radius: var(--radius-medium);
 }
 
 .card-label {
     margin-bottom: 12px;
-
     color: var(--color-text-secondary);
-
     font-size: 0.8rem;
 }
 
 .card-value {
     font-size: 1.3rem;
     font-weight: 600;
-
     overflow-wrap: anywhere;
 }
 
 .system-meta {
     margin-top: 20px;
-
     color: var(--color-text-secondary);
-
     font-size: 0.8rem;
+    overflow-wrap: anywhere;
 }
 
 .error-message {
     margin-top: 16px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
 }
 
-
-/* ============================================
-   Common Page Heading
-   ============================================ */
+/* Common Page Heading */
 
 .page-heading {
     margin-bottom: 32px;
@@ -354,41 +343,31 @@
 
 .page-heading h1 {
     margin-bottom: 12px;
-
     font-size: 1.8rem;
     letter-spacing: -0.5px;
+    overflow-wrap: anywhere;
 }
 
 .page-heading p {
     color: var(--color-text-secondary);
-
     font-size: 0.9rem;
     line-height: 1.8;
-
     word-break: keep-all;
+    overflow-wrap: anywhere;
 }
 
-
-/* ============================================
-   Empty State
-   ============================================ */
+/* Empty State */
 
 .empty-state {
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-
     gap: 12px;
-
     min-height: 300px;
-
     padding: 32px;
-
     text-align: center;
-
     background-color: var(--color-surface);
-
     border: 1px dashed var(--color-border);
     border-radius: var(--radius-medium);
 }
@@ -397,17 +376,11 @@
     display: flex;
     align-items: center;
     justify-content: center;
-
     width: 48px;
     height: 48px;
-
     color: var(--color-primary);
-
-    background-color:
-        var(--color-primary-light);
-
+    background-color: var(--color-primary-light);
     border-radius: var(--radius-medium);
-
     font-size: 1.5rem;
 }
 
@@ -417,51 +390,100 @@
 
 .empty-state p {
     max-width: 420px;
-
     color: var(--color-text-secondary);
-
     font-size: 0.85rem;
-
     word-break: keep-all;
+    overflow-wrap: anywhere;
 }
 
+/* Overflow Protection */
 
-/* ============================================
-   Footer
-   ============================================ */
+.management-panel,
+.information-panel,
+.visualization-panel,
+.globe-panel,
+.visualization-sidebar,
+.table-panel,
+.job-panel,
+.result-panel {
+    min-width: 0;
+    max-width: 100%;
+}
+
+.table-scroll,
+.job-table-wrapper,
+.result-table-wrapper,
+.schedule-timeline-wrapper {
+    min-width: 0;
+    max-width: 100%;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+}
+
+.form-grid > *,
+.analysis-two-columns > *,
+.analysis-fov-layout > *,
+.visualization-grid > * {
+    min-width: 0;
+}
+
+.form-field input,
+.form-field select,
+.form-field textarea,
+.job-filter-bar select,
+.result-filter-bar select,
+.globe-controls select {
+    max-width: 100%;
+}
+
+.main-container pre {
+    max-width: 100%;
+    overflow: auto;
+}
+
+.main-container canvas {
+    max-width: 100%;
+}
+
+/* Accessibility */
+
+.table-scroll:focus-visible,
+.job-table-wrapper:focus-visible,
+.result-table-wrapper:focus-visible,
+.schedule-timeline-wrapper:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: -2px;
+}
+
+.main-container button,
+.main-container a {
+    -webkit-tap-highlight-color: transparent;
+}
+
+/* Footer */
 
 .footer {
     display: flex;
     align-items: center;
     justify-content: space-between;
-
+    flex-wrap: wrap;
     gap: 16px;
-
     padding: 20px 32px;
-
     border-top: 1px solid var(--color-border);
-
     color: var(--color-text-secondary);
-
     font-size: 0.75rem;
+    overflow-wrap: anywhere;
 }
 
-
-/* ============================================
-   Tablet Layout
-   ============================================ */
+/* Tablet Layout */
 
 @media (max-width: 1200px) {
-
     .card-grid {
-        grid-template-columns:
-            repeat(2, minmax(0, 1fr));
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
-
 }
 
 @media (max-width: 900px) {
-
     .app-shell {
         grid-template-columns: 200px minmax(0, 1fr);
     }
@@ -478,15 +500,14 @@
         padding: 24px;
     }
 
+    .connection-notice {
+        margin: 24px 24px 0;
+    }
 }
 
-
-/* ============================================
-   Mobile Layout
-   ============================================ */
+/* Mobile Layout */
 
 @media (max-width: 700px) {
-
     .app-shell {
         display: flex;
         flex-direction: column;
@@ -494,21 +515,25 @@
 
     .sidebar {
         position: static;
-
         height: auto;
-
         padding: 16px;
-
         border-right: none;
         border-bottom: 1px solid var(--color-border);
+        overflow: visible;
     }
 
     .brand {
-        padding: 0 0 16px;
+        padding: 0 0 12px;
+    }
+
+    .mobile-menu-toggle {
+        display: block;
+        width: 100%;
     }
 
     .navigation {
         gap: 16px;
+        margin-top: 20px;
     }
 
     .nav-group-title {
@@ -521,8 +546,8 @@
     }
 
     .nav-link {
-        padding: 8px 10px;
-
+        min-height: 44px;
+        padding: 10px;
         font-size: 0.8rem;
     }
 
@@ -532,10 +557,9 @@
 
     .header {
         position: static;
-
         min-height: 56px;
-
         padding: 12px 16px;
+        gap: 8px;
     }
 
     .header-page-label,
@@ -549,29 +573,107 @@
 
     .workspace {
         min-height: 0;
-
         flex: 1;
+    }
+
+    .page-heading {
+        margin-bottom: 24px;
+    }
+
+    .page-heading h1 {
+        font-size: 1.45rem;
+    }
+
+    .section-heading h2 {
+        font-size: 1.05rem;
+    }
+
+    .connection-notice {
+        margin: 16px 16px 0;
+        padding: 16px;
+    }
+
+    .connection-notice-information {
+        flex-basis: 100%;
+    }
+
+    .connection-notice .button {
+        width: 100%;
+        min-height: 44px;
+    }
+
+    .form-field input,
+    .form-field select,
+    .form-field textarea {
+        font-size: 16px;
+    }
+
+    .form-actions {
+        flex-wrap: wrap;
+    }
+
+    .job-button,
+    .result-button,
+    .main-container .button {
+        min-height: 44px;
+    }
+
+    .job-panel-header,
+    .result-panel-header,
+    .globe-header {
+        flex-wrap: wrap;
+    }
+
+    .result-actions,
+    .job-refresh-controls {
+        max-width: 100%;
+        flex-wrap: wrap;
     }
 
     .footer {
         flex-direction: column;
         align-items: flex-start;
-
         padding: 16px;
     }
-
 }
 
 @media (max-width: 450px) {
-
     .card-grid {
         grid-template-columns: 1fr;
     }
 
     .card {
         min-height: 100px;
-
         padding: 20px;
     }
 
+    .main-container {
+        padding: 20px 12px;
+    }
+
+    .connection-notice {
+        margin: 12px 12px 0;
+    }
+
+    .empty-state {
+        padding: 20px;
+    }
+
+    .page-heading h1 {
+        font-size: 1.35rem;
+    }
+}
+
+/* Reduced Motion */
+
+@media (prefers-reduced-motion: reduce) {
+    .nav-link,
+    .button,
+    .mobile-menu-toggle {
+        transition: none;
+    }
+
+    html {
+        scroll-behavior: auto;
+    }
 }

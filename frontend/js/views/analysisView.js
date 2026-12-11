@@ -598,3 +598,19 @@ export class AnalysisView {
     }
 
 }
+
+
+function appendJobMonitoringLink(container, jobId) {
+    if (!jobId) return;
+
+    const link = document.createElement("a");
+
+    link.href = `/pages/jobs.html?jobId=${encodeURIComponent(jobId)}`;
+    link.textContent = "분석 작업 모니터링";
+    link.style.display = "inline-block";
+    link.style.marginTop = "16px";
+    link.style.color = "#2563eb";
+    link.style.fontWeight = "600";
+
+    container.appendChild(link);
+}

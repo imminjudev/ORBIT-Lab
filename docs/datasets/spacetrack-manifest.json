@@ -1,0 +1,201 @@
+﻿{
+    "project":  "ORBIT-Lab",
+    "provider":  "Space-Track.org",
+    "attribution":  "USSPACECOM / USSF 18 SDS, via Space-Track.org",
+    "sourceUrl":  "https://www.space-track.org/basicspacedata/query/class/gp/decay_date/null-val/epoch/%3Enow-10/orderby/norad_cat_id/format/csv",
+    "datasetClass":  "GP",
+    "sourceFile":  "data/raw/spacetrack/gp.csv",
+    "sourceSha256":  "B0CA336ABE6C61550BFE16B7145F93AEE5DF44B7CB1697B50D00C27BF1FC38B7",
+    "sourceFileLastWriteUtc":  "2026-12-11T04:41:29.2445358Z",
+    "analysisStartUtc":  "2026-12-11T04:41:29Z",
+    "referenceTimeBasis":  "Source file last-write timestamp",
+    "preparedAtUtc":  "2026-12-11T04:46:01.5322033Z",
+    "format":  "OMM-based CSV",
+    "referenceFrame":  "TEME",
+    "timeSystem":  "UTC",
+    "propagationModel":  "SGP4",
+    "originalRecords":  32652,
+    "validUniqueObjects":  32652,
+    "rejectedRecords":  0,
+    "duplicateRecords":  0,
+    "maxAbsoluteEpochOffsetDays":  10,
+    "selectionPolicy":  "Newest valid epoch per NORAD ID; nested ascending ID subsets",
+    "objectTypes":  [
+                        {
+                            "type":  "DEBRIS",
+                            "count":  10116
+                        },
+                        {
+                            "type":  "PAYLOAD",
+                            "count":  19807
+                        },
+                        {
+                            "type":  "ROCKET BODY",
+                            "count":  2224
+                        },
+                        {
+                            "type":  "UNKNOWN",
+                            "count":  505
+                        }
+                    ],
+    "theoreticalPairCount":  533060226,
+    "preparationTimeSeconds":  76.336,
+    "unavailableDatasetSizes":  [
+
+                                ],
+    "target20000Reached":  true,
+    "target30000Reached":  true,
+    "datasets":  [
+                     {
+                         "file":  "data/processed/spacetrack/objects_00100.csv",
+                         "objects":  100,
+                         "pairs":  4950,
+                         "sha256":  "D7E79EF0C6E4CCB0C9C2D2118CD1B12DAF851DA9B8097236CFA5A30C4A2FDA48",
+                         "sizeBytes":  24021,
+                         "objectTypes":  [
+                                             {
+                                                 "type":  "DEBRIS",
+                                                 "count":  73
+                                             },
+                                             {
+                                                 "type":  "PAYLOAD",
+                                                 "count":  19
+                                             },
+                                             {
+                                                 "type":  "ROCKET BODY",
+                                                 "count":  8
+                                             }
+                                         ]
+                     },
+                     {
+                         "file":  "data/processed/spacetrack/objects_01000.csv",
+                         "objects":  1000,
+                         "pairs":  499500,
+                         "sha256":  "48D1F3DDA19B35525F764F36D6A35DCC20066F202BFED42F95AF7094D0133CC4",
+                         "sizeBytes":  238160,
+                         "objectTypes":  [
+                                             {
+                                                 "type":  "DEBRIS",
+                                                 "count":  578
+                                             },
+                                             {
+                                                 "type":  "PAYLOAD",
+                                                 "count":  278
+                                             },
+                                             {
+                                                 "type":  "ROCKET BODY",
+                                                 "count":  144
+                                             }
+                                         ]
+                     },
+                     {
+                         "file":  "data/processed/spacetrack/objects_05000.csv",
+                         "objects":  5000,
+                         "pairs":  12497500,
+                         "sha256":  "1270F745EC57FD03D9A83DBC615D6AE67313C6622AB8E8A9FAE31BFCACE30A33",
+                         "sizeBytes":  1184304,
+                         "objectTypes":  [
+                                             {
+                                                 "type":  "DEBRIS",
+                                                 "count":  2450
+                                             },
+                                             {
+                                                 "type":  "PAYLOAD",
+                                                 "count":  1620
+                                             },
+                                             {
+                                                 "type":  "ROCKET BODY",
+                                                 "count":  930
+                                             }
+                                         ]
+                     },
+                     {
+                         "file":  "data/processed/spacetrack/objects_10000.csv",
+                         "objects":  10000,
+                         "pairs":  49995000,
+                         "sha256":  "0C67E296B29B0124C1D32FEDB0AA24D4CE0B8836306007DC0DCE113D1F9E75B3",
+                         "sizeBytes":  2368233,
+                         "objectTypes":  [
+                                             {
+                                                 "type":  "DEBRIS",
+                                                 "count":  5644
+                                             },
+                                             {
+                                                 "type":  "PAYLOAD",
+                                                 "count":  2853
+                                             },
+                                             {
+                                                 "type":  "ROCKET BODY",
+                                                 "count":  1503
+                                             }
+                                         ]
+                     },
+                     {
+                         "file":  "data/processed/spacetrack/objects_20000.csv",
+                         "objects":  20000,
+                         "pairs":  199990000,
+                         "sha256":  "6B820399DEAFD6C4A023680661485F86F45437E345C9BC226EC1AA7CE2B2D7DA",
+                         "sizeBytes":  4731048,
+                         "objectTypes":  [
+                                             {
+                                                 "type":  "DEBRIS",
+                                                 "count":  9261
+                                             },
+                                             {
+                                                 "type":  "PAYLOAD",
+                                                 "count":  8716
+                                             },
+                                             {
+                                                 "type":  "ROCKET BODY",
+                                                 "count":  2023
+                                             }
+                                         ]
+                     },
+                     {
+                         "file":  "data/processed/spacetrack/objects_30000.csv",
+                         "objects":  30000,
+                         "pairs":  449985000,
+                         "sha256":  "7151EB6AC767571067567BC613EBE7EDA4A0ACC50278F6E4EAF4076BA6B4C0D0",
+                         "sizeBytes":  7096624,
+                         "objectTypes":  [
+                                             {
+                                                 "type":  "DEBRIS",
+                                                 "count":  9997
+                                             },
+                                             {
+                                                 "type":  "PAYLOAD",
+                                                 "count":  17828
+                                             },
+                                             {
+                                                 "type":  "ROCKET BODY",
+                                                 "count":  2175
+                                             }
+                                         ]
+                     },
+                     {
+                         "file":  "data/processed/spacetrack/objects_all.csv",
+                         "objects":  32652,
+                         "pairs":  533060226,
+                         "sha256":  "D3B9B7B83E6622DBCDABE70391581341BBC2A2BC903CB25EF1D633C5F9A4A65D",
+                         "sizeBytes":  7727364,
+                         "objectTypes":  [
+                                             {
+                                                 "type":  "DEBRIS",
+                                                 "count":  10116
+                                             },
+                                             {
+                                                 "type":  "PAYLOAD",
+                                                 "count":  19807
+                                             },
+                                             {
+                                                 "type":  "ROCKET BODY",
+                                                 "count":  2224
+                                             },
+                                             {
+                                                 "type":  "UNKNOWN",
+                                                 "count":  505
+                                             }
+                                         ]
+                     }
+                 ]
+}

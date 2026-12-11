@@ -1,0 +1,104 @@
+{
+  "project": "ORBIT-Lab",
+  "step": "71-B",
+  "schemaVersion": "1.0.0",
+  "validationType": "SGP4 prediction vs IGS final precise orbit",
+  "runId": "20261211-085229-033117",
+  "completedAtUtc": "2026-12-11T08:52:29.471447Z",
+  "referenceProvider": "IGS / NASA CDDIS",
+  "referenceFile": "IGS0OPSFIN_20250010000_01D_15M_ORB.SP3.gz",
+  "referenceUrl": "https://cddis.nasa.gov/archive/gnss/products/2347/IGS0OPSFIN_20250010000_01D_15M_ORB.SP3.gz",
+  "referenceSha256": "BF07B6A72F59C3E20E54814A55649BFDB87E3B6736F90912C547AD142BE27392",
+  "gpProvider": "Space-Track GP History",
+  "gpHistorySha256": "9616F034FCB03D3A46CF183005ABA8DE7585F26104F719481344DE0C38E07A9C",
+  "selectedGpSha256": "06CC7B7F62BCD0BD6D94D086387844158F40BBEC6C041DC35BA91653CADABE94",
+  "metadataSha256": "189274F65F8A512F5CCCA9A7E86966D1E727BB3645FE9247D8E03244F255B96C",
+  "engineSha256": "341E44FC8677A00F84778EDF9D9FCB922D38E9E24873EE4B306E6AAD64692377",
+  "iersBulletinBSha256": "6FC2C9D9A7CD7E9A1F597866545BB75BAAB292F5D51CA9358D5C64C0CE2FA64F",
+  "astropyVersion": "6.1.7",
+  "numpyVersion": "2.2.6",
+  "iersDataVersion": "0.2026.10.19.0.52.1",
+  "sourceFrame": "TEME",
+  "transformedFrame": "ITRS",
+  "preciseOrbitFrame": "IGS20",
+  "frameComparisonAssumption": "ITRS treated as coincident with IGS20 for engineering-level position comparison",
+  "referenceTimeSystem": "GPS",
+  "comparisonTimeSystem": "UTC",
+  "startUtc": "2024-12-31T23:59:42Z",
+  "endUtc": "2025-01-01T23:44:42Z",
+  "durationSeconds": 85500,
+  "stepSeconds": 900,
+  "objects": 3,
+  "frames": 96,
+  "comparedSamples": 288,
+  "futureGpRecordsExcluded": true,
+  "positionError": {
+    "samples": 288,
+    "meanMeters": 1095.7849968671717,
+    "rmseMeters": 1258.6595865685586,
+    "p50Meters": 1086.7822428962936,
+    "p95Meters": 2197.3415888310633,
+    "maxMeters": 2327.6674400723064
+  },
+  "satellites": [
+    {
+      "noradId": 36585,
+      "svn": "G062",
+      "prn": "G25",
+      "gp": {
+        "noradId": 36585,
+        "epochUtc": "2024-12-31T11:21:42.772608Z",
+        "creationUtc": "2024-12-31T17:47:15Z",
+        "epochAgeHoursAtStart": 12.63311872
+      },
+      "positionError": {
+        "samples": 96,
+        "meanMeters": 972.7617285649322,
+        "rmseMeters": 1146.9722296195923,
+        "p50Meters": 935.3516878595104,
+        "p95Meters": 1861.9598271702216,
+        "maxMeters": 1921.8660519410241
+      }
+    },
+    {
+      "noradId": 39533,
+      "svn": "G064",
+      "prn": "G30",
+      "gp": {
+        "noradId": 39533,
+        "epochUtc": "2024-12-30T16:49:39.758304Z",
+        "creationUtc": "2024-12-31T03:27:48Z",
+        "epochAgeHoursAtStart": 31.167289359999998
+      },
+      "positionError": {
+        "samples": 96,
+        "meanMeters": 632.0497854762998,
+        "rmseMeters": 692.7492586043336,
+        "p50Meters": 598.3298700408845,
+        "p95Meters": 1093.4637447437412,
+        "maxMeters": 1136.128308212099
+      }
+    },
+    {
+      "noradId": 41019,
+      "svn": "G073",
+      "prn": "G10",
+      "gp": {
+        "noradId": 41019,
+        "epochUtc": "2024-12-31T07:12:03.553632Z",
+        "creationUtc": "2024-12-31T17:47:15Z",
+        "epochAgeHoursAtStart": 16.79401288
+      },
+      "positionError": {
+        "samples": 96,
+        "meanMeters": 1682.5434765602824,
+        "rmseMeters": 1719.6584061282088,
+        "p50Meters": 1525.964996630707,
+        "p95Meters": 2290.772459422186,
+        "maxMeters": 2327.6674400723064
+      }
+    }
+  ],
+  "scope": "Three GPS satellites, one day",
+  "evaluationCompleted": true
+}

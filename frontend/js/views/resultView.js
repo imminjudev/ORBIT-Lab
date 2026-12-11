@@ -1,4 +1,3 @@
-
 import { ANALYSIS_TYPE_LABELS } from "../models/jobModel.js";
 
 import {
@@ -11,6 +10,11 @@ import {
     formatBoolean,
     formatUtc
 } from "../models/resultModel.js";
+
+import {
+    renderResultCharts,
+    destroyResultCharts
+} from "../visualization/resultCharts.js";
 
 const $ = id => document.getElementById(id);
 
@@ -217,17 +221,61 @@ function renderScheduleComparison(report) {
     const recommended = report.recommended ?? {};
 
     const fields = [
-        ["관측 시작 시각 (UTC)", "startUtc", formatUtc],
-        ["관측 종료 시각 (UTC)", "endUtc", formatUtc],
-        ["노출 횟수", "exposureCount", v => formatUnit(v, "회", 0)],
-        ["총 노출 시간", "totalExposureSeconds", formatSeconds],
-        ["기하학적 간섭 시간", "geometricOverlapSeconds", formatSeconds],
-        ["기하학적 간섭률", "geometricInterferencePercentage", formatPercentage],
-        ["밝기 간섭 시간", "brightOverlapSeconds", formatSeconds],
-        ["밝기 간섭률", "brightInterferencePercentage", formatPercentage],
-        ["판정 불가 중첩 시간", "unknownOverlapSeconds", formatSeconds],
-        ["관측 적합성", "observationEligible", v => formatBoolean(v, "적합", "부적합")],
-        ["분석 범위 충족 여부", "completeCoverage", v => formatBoolean(v, "충족", "미충족")]
+        [
+            "관측 시작 시각 (UTC)",
+            "startUtc",
+            formatUtc
+        ],
+        [
+            "관측 종료 시각 (UTC)",
+            "endUtc",
+            formatUtc
+        ],
+        [
+            "노출 횟수",
+            "exposureCount",
+            v => formatUnit(v, "회", 0)
+        ],
+        [
+            "총 노출 시간",
+            "totalExposureSeconds",
+            formatSeconds
+        ],
+        [
+            "기하학적 간섭 시간",
+            "geometricOverlapSeconds",
+            formatSeconds
+        ],
+        [
+            "기하학적 간섭률",
+            "geometricInterferencePercentage",
+            formatPercentage
+        ],
+        [
+            "밝기 간섭 시간",
+            "brightOverlapSeconds",
+            formatSeconds
+        ],
+        [
+            "밝기 간섭률",
+            "brightInterferencePercentage",
+            formatPercentage
+        ],
+        [
+            "판정 불가 중첩 시간",
+            "unknownOverlapSeconds",
+            formatSeconds
+        ],
+        [
+            "관측 적합성",
+            "observationEligible",
+            v => formatBoolean(v, "적합", "부적합")
+        ],
+        [
+            "분석 범위 충족 여부",
+            "completeCoverage",
+            v => formatBoolean(v, "충족", "미충족")
+        ]
     ];
 
     const fragment = document.createDocumentFragment();
@@ -247,13 +295,34 @@ function renderComparison(report) {
     const data = report.comparison ?? {};
 
     renderDataGrid("comparison-information", [
-        ["기하학적 간섭 감소 시간", formatSeconds(data.geometricReductionSeconds)],
-        ["기하학적 간섭 감소율", formatPercentage(data.geometricReductionPercentage)],
-        ["밝기 간섭 감소 시간", formatSeconds(data.brightReductionSeconds)],
-        ["목적함수 개선율", formatPercentage(data.objectiveImprovementPercentage)],
-        ["추천 관측 지연 시간", formatSeconds(data.recommendedDelaySeconds)],
-        ["목적함수 비용 감소량", formatNumber(data.objectiveCostReduction, 6)],
-        ["천체 고도 개선량", formatUnit(data.targetAltitudeImprovementDeg, "°", 4)]
+        [
+            "기하학적 간섭 감소 시간",
+            formatSeconds(data.geometricReductionSeconds)
+        ],
+        [
+            "기하학적 간섭 감소율",
+            formatPercentage(data.geometricReductionPercentage)
+        ],
+        [
+            "밝기 간섭 감소 시간",
+            formatSeconds(data.brightReductionSeconds)
+        ],
+        [
+            "목적함수 개선율",
+            formatPercentage(data.objectiveImprovementPercentage)
+        ],
+        [
+            "추천 관측 지연 시간",
+            formatSeconds(data.recommendedDelaySeconds)
+        ],
+        [
+            "목적함수 비용 감소량",
+            formatNumber(data.objectiveCostReduction, 6)
+        ],
+        [
+            "천체 고도 개선량",
+            formatUnit(data.targetAltitudeImprovementDeg, "°", 4)
+        ]
     ]);
 }
 
@@ -261,17 +330,50 @@ function renderOptimization(report) {
     const data = report.optimization ?? {};
 
     renderDataGrid("optimization-information", [
-        ["유효한 해 발견", formatBoolean(data.solutionFound)],
-        ["목적함수 개선", formatBoolean(data.improved)],
-        ["기존 일정 관측 적합성", formatBoolean(data.baselineEligible)],
-        ["전체 탐색 위치", formatUnit(data.totalSearchPositions, "개", 0)],
-        ["평가된 후보 일정", formatUnit(data.evaluatedCandidates, "개", 0)],
-        ["유효 후보 일정", formatUnit(data.eligibleCandidates, "개", 0)],
-        ["제외된 후보 일정", formatUnit(data.rejectedCandidates, "개", 0)],
-        ["탐색 완료", formatBoolean(data.searchCompleted)],
-        ["전수 탐색 완료", formatBoolean(data.exhaustiveSearchCompleted)],
-        ["후보 탐색 한도 도달", formatBoolean(data.candidateLimitReached)],
-        ["조기 종료", formatBoolean(data.stoppedEarly)]
+        [
+            "유효한 해 발견",
+            formatBoolean(data.solutionFound)
+        ],
+        [
+            "목적함수 개선",
+            formatBoolean(data.improved)
+        ],
+        [
+            "기존 일정 관측 적합성",
+            formatBoolean(data.baselineEligible)
+        ],
+        [
+            "전체 탐색 위치",
+            formatUnit(data.totalSearchPositions, "개", 0)
+        ],
+        [
+            "평가된 후보 일정",
+            formatUnit(data.evaluatedCandidates, "개", 0)
+        ],
+        [
+            "유효 후보 일정",
+            formatUnit(data.eligibleCandidates, "개", 0)
+        ],
+        [
+            "제외된 후보 일정",
+            formatUnit(data.rejectedCandidates, "개", 0)
+        ],
+        [
+            "탐색 완료",
+            formatBoolean(data.searchCompleted)
+        ],
+        [
+            "전수 탐색 완료",
+            formatBoolean(data.exhaustiveSearchCompleted)
+        ],
+        [
+            "후보 탐색 한도 도달",
+            formatBoolean(data.candidateLimitReached)
+        ],
+        [
+            "조기 종료",
+            formatBoolean(data.stoppedEarly)
+        ]
     ]);
 }
 
@@ -279,11 +381,26 @@ function renderPerformance(response, report) {
     const data = report.performance ?? {};
 
     renderDataGrid("performance-information", [
-        ["시야 교차 분석 시간", formatMilliseconds(data.crossingAnalysisMilliseconds)],
-        ["일정 최적화 시간", formatMilliseconds(data.optimizationMilliseconds)],
-        ["보고서 분석 시간", formatMilliseconds(data.reportAnalysisMilliseconds)],
-        ["보고서 내부 실행 시간", formatMilliseconds(data.executionMilliseconds)],
-        ["API 기록 엔진 실행 시간", formatMilliseconds(response.executionTimeMs)]
+        [
+            "시야 교차 분석 시간",
+            formatMilliseconds(data.crossingAnalysisMilliseconds)
+        ],
+        [
+            "일정 최적화 시간",
+            formatMilliseconds(data.optimizationMilliseconds)
+        ],
+        [
+            "보고서 분석 시간",
+            formatMilliseconds(data.reportAnalysisMilliseconds)
+        ],
+        [
+            "보고서 내부 실행 시간",
+            formatMilliseconds(data.executionMilliseconds)
+        ],
+        [
+            "API 기록 엔진 실행 시간",
+            formatMilliseconds(response.executionTimeMs)
+        ]
     ]);
 }
 
@@ -292,10 +409,16 @@ function renderQuality(report) {
     const warnings = quality.warnings;
 
     renderDataGrid("quality-information", [
-        ["분석 경고 존재", formatBoolean(quality.warningsPresent)],
-        ["경고 개수", Array.isArray(warnings)
-            ? formatUnit(warnings.length, "개", 0)
-            : "--"]
+        [
+            "분석 경고 존재",
+            formatBoolean(quality.warningsPresent)
+        ],
+        [
+            "경고 개수",
+            Array.isArray(warnings)
+                ? formatUnit(warnings.length, "개", 0)
+                : "--"
+        ]
     ]);
 
     const fragment = document.createDocumentFragment();
@@ -355,9 +478,12 @@ export function renderResultDashboard(response) {
 
     $("download-report").disabled = report === null;
     $("result-dashboard").hidden = false;
+
+    renderResultCharts(isAstronomy ? report : null);
 }
 
 export function hideResultDashboard() {
+    destroyResultCharts();
     $("result-dashboard").hidden = true;
 }
 
@@ -389,7 +515,8 @@ export function showResultError(id, error) {
         return;
     }
 
-    const message = error.message ?? "분석 결과 조회에 실패했습니다.";
+    const message =
+        error.message ?? "분석 결과 조회에 실패했습니다.";
 
     element.textContent = error.requestId
         ? `${message}\n요청 ID: ${error.requestId}`

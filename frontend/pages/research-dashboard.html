@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>연구 성과 대시보드 | ORBIT-Lab</title>
+
+    <link rel="stylesheet" href="/css/common.css">
+    <link rel="stylesheet" href="/css/layout.css">
+    <link rel="stylesheet" href="/css/research-dashboard.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
+
+    <script type="module" src="/js/main.js"></script>
+
+    <script type="module"
+            src="/js/controllers/researchDashboardController.js"></script>
+
+</head>
+
+<body>
+
+<div class="app-shell">
+
+    <aside id="app-sidebar" class="sidebar"></aside>
+
+    <div class="workspace">
+
+        <header id="app-header" class="header"></header>
+
+        <main class="main-container">
+
+            <section class="page-heading">
+
+                <p class="eyebrow">ORBIT-Lab 연구 결과</p>
+
+                <h1 id="page-title">연구 성과 대시보드</h1>
+
+                <p id="page-description"></p>
+
+            </section>
+
+            <div class="rd-toolbar">
+
+                <p id="rd-status" role="status">
+                    연구 보고서를 불러오는 중입니다.
+                </p>
+
+                <button id="rd-refresh"
+                        type="button"
+                        class="button">
+                    데이터 새로고침
+                </button>
+
+            </div>
+
+            <p id="rd-error"
+               class="error-message"
+               role="alert"
+               hidden></p>
+
+            <section id="rd-overview"
+                     class="rd-metrics"
+                     aria-label="핵심 연구 성과">
+            </section>
+
+            <div id="rd-content" hidden>
+
+                <!-- 1. Orbital Propagation -->
+
+                <section class="rd-section">
+
+                    <h2>01. 대규모 궤도 전파 성능</h2>
+
+                    <div id="rd-propagation-metrics"
+                         class="rd-metrics">
+                    </div>
+
+                    <div class="rd-grid">
+
+                        <article class="rd-panel">
+
+                            <h3>스레드별 궤도 전파 시간</h3>
+
+                            <div class="rd-chart">
+                                <canvas id="rd-propagation-chart"></canvas>
+                            </div>
+
+                        </article>
+
+                        <article class="rd-panel">
+
+                            <h3>병렬처리 속도 향상</h3>
+
+                            <div class="rd-chart">
+                                <canvas id="rd-propagation-speedup"></canvas>
+                            </div>
+
+                        </article>
+
+                    </div>
+
+                    <article class="rd-panel">
+
+                        <h3>상세 계산 성능</h3>
+
+                        <div id="rd-propagation-table"
+                             class="rd-table-scroll"></div>
+
+                    </article>
+
+                </section>
+
+                <!-- 2. Accuracy -->
+
+                <section class="rd-section">
+
+                    <h2>02. 궤도 전파 정확도 검증</h2>
+
+                    <div class="rd-grid">
+
+                        <article class="rd-panel">
+
+                            <h3>SGP4 구현 일치도</h3>
+
+                            <div id="rd-reference-accuracy"
+                                 class="rd-details"></div>
+
+                            <p class="rd-note">
+                                동일 SGP4 모델의 외부 구현과
+                                비교한 수치적 일치도입니다.
+                            </p>
+
+                        </article>
+
+                        <article class="rd-panel">
+
+                            <h3>IGS 정밀 궤도 대비 예측 오차</h3>
+
+                            <div id="rd-precise-accuracy"
+                                 class="rd-details"></div>
+
+                            <p class="rd-note">
+                                GPS 위성 3개의 정밀 궤도 제품과
+                                비교한 결과입니다.
+                                전체 물체의 정확도를 대표하지 않습니다.
+                            </p>
+
+                        </article>
+
+                    </div>
+
+                </section>
+
+                <!-- 3. Collision Screening -->
+
+                <section class="rd-section">
+
+                    <h2>03. 근접 접근 탐색 알고리즘</h2>
+
+                    <div id="rd-collision-metrics"
+                         class="rd-metrics"></div>
+
+                    <div class="rd-grid">
+
+                        <article class="rd-panel">
+
+                            <h3>공간 해싱 속도 향상</h3>
+
+                            <div class="rd-chart">
+                                <canvas id="rd-collision-chart"></canvas>
+                            </div>
+
+                        </article>
+
+                        <article class="rd-panel">
+
+                            <h3>근접 접근 분석 병렬 성능</h3>
+
+                            <div class="rd-chart">
+                                <canvas id="rd-parallel-chart"></canvas>
+                            </div>
+
+                        </article>
+
+                    </div>
+
+                    <article class="rd-panel">
+
+                        <h3>알고리즘별 실행 시간</h3>
+
+                        <div id="rd-collision-table"
+                             class="rd-table-scroll"></div>
+
+                        <p class="rd-note">
+                            동일한 3개 검증 프레임의 실행 시간을 비교합니다.
+                            근접 접근 후보는 실제 충돌 사건이 아닙니다.
+                        </p>
+
+                    </article>
+
+                </section>
+
+                <!-- 4. Rendering -->
+
+                <section class="rd-section">
+
+                    <h2>04. 대규모 그래픽 렌더링 성능</h2>
+
+                    <div id="rd-rendering-metrics"
+                         class="rd-metrics"></div>
+
+                    <div class="rd-grid">
+
+                        <article class="rd-panel">
+
+                            <h3>물체 규모별 평균 FPS 비교</h3>
+
+                            <div class="rd-chart">
+                                <canvas id="rd-rendering-chart"></canvas>
+                            </div>
+
+                        </article>
+
+                        <article class="rd-panel">
+
+                            <h3>CPU 측 렌더링 호출 시간</h3>
+
+                            <div class="rd-chart">
+                                <canvas id="rd-rendering-cpu-chart"></canvas>
+                            </div>
+
+                        </article>
+
+                    </div>
+
+                    <article class="rd-panel">
+
+                        <h3>렌더링 상세 성능</h3>
+
+                        <div id="rd-rendering-table"
+                             class="rd-table-scroll"></div>
+
+                        <p id="rd-rendering-environment"
+                           class="rd-note"></p>
+
+                        <a href="/pages/large-scale-visualization.html">
+                            대규모 3D 시각화 열기
+                        </a>
+
+                    </article>
+
+                </section>
+
+                <!-- 5. Astronomy -->
+
+                <section class="rd-section">
+
+                    <h2>05. 천문 관측 간섭 평가</h2>
+
+                    <div id="rd-astronomy-metrics"
+                         class="rd-metrics"></div>
+
+                    <div class="rd-grid">
+
+                        <article class="rd-panel">
+
+                            <h3>시야 크기별 간섭 노출 비율</h3>
+
+                            <div class="rd-chart">
+                                <canvas id="rd-astronomy-chart"></canvas>
+                            </div>
+
+                        </article>
+
+                        <article class="rd-panel">
+
+                            <h3>시간 간격별 간섭 탐지 재현율</h3>
+
+                            <div class="rd-chart">
+                                <canvas id="rd-recall-chart"></canvas>
+                            </div>
+
+                        </article>
+
+                    </div>
+
+                    <article class="rd-panel">
+
+                        <h3>관측 시야별 분석 결과</h3>
+
+                        <div id="rd-astronomy-table"
+                             class="rd-table-scroll"></div>
+
+                        <p class="rd-note">
+                            위성 밝기, 지구 그림자 및 실제 이미지
+                            손상 여부를 고려하지 않은 기하학적 평가입니다.
+                        </p>
+
+                    </article>
+
+                </section>
+
+                <!-- 6. Schedule Optimization -->
+
+                <section class="rd-section">
+
+                    <h2>06. 관측 일정 최적화</h2>
+
+                    <div id="rd-optimization-metrics"
+                         class="rd-metrics"></div>
+
+                    <article class="rd-panel">
+
+                        <div class="rd-toolbar">
+
+                            <h3>알고리즘별 관측 일정 비교</h3>
+
+                            <label>
+                                샘플링 간격
+
+                                <select id="rd-sample-step">
+                                    <option value="1">1초</option>
+                                    <option value="5">5초</option>
+                                    <option value="10">10초</option>
+                                </select>
+                            </label>
+
+                        </div>
+
+                        <div class="rd-chart">
+                            <canvas id="rd-optimization-chart"></canvas>
+                        </div>
+
+                        <div id="rd-optimization-table"
+                             class="rd-table-scroll"></div>
+
+                        <p class="rd-note">
+                            모든 추천 일정은 1초 참조 데이터로
+                            다시 평가한 결과를 표시합니다.
+                            미탐지 구간도 무간섭을 보장하지 않습니다.
+                        </p>
+
+                    </article>
+
+                </section>
+
+                <!-- 7. Research Limitations -->
+
+                <section class="rd-section">
+
+                    <h2>07. 연구 범위 및 한계</h2>
+
+                    <article class="rd-panel">
+
+                        <ul class="rd-limitations">
+
+                            <li>
+                                SGP4 예측 위치는 실제 관측 위치와
+                                차이가 발생할 수 있습니다.
+                            </li>
+
+                            <li>
+                                근접 접근 분석은 이산적인 시간 샘플을
+                                사용하며 충돌 확률을 평가하지 않습니다.
+                            </li>
+
+                            <li>
+                                렌더링 성능은 고정 해상도에서 측정한
+                                특정 하드웨어의 실험 결과입니다.
+                            </li>
+
+                            <li>
+                                천문 관측 평가는 단일 관측소와 천체를
+                                대상으로 한 30분간의 실험입니다.
+                            </li>
+
+                            <li>
+                                일정 최적화는 전체 관측 일정의 시작
+                                시간만 조정하며 전파 실패가 남아 있습니다.
+                            </li>
+
+                        </ul>
+
+                    </article>
+
+                </section>
+
+            </div>
+
+            <!-- Research Report Sources -->
+
+            <section class="rd-section">
+
+                <h2>연구 보고서 및 검증 상태</h2>
+
+                <article class="rd-panel">
+
+                    <div id="rd-source-table"
+                         class="rd-table-scroll"></div>
+
+                </article>
+
+            </section>
+
+        </main>
+
+        <footer id="app-footer" class="footer"></footer>
+
+    </div>
+
+</div>
+
+</body>
+
+</html>

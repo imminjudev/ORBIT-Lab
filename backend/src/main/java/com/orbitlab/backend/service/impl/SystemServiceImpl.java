@@ -14,15 +14,10 @@ public class SystemServiceImpl implements SystemService {
     public SystemInfoResponse getSystemInfo() {
 
         return new SystemInfoResponse(
-
                 "ORBIT-Lab",
-
-                "0.6.0",
-
+                "1.0.0",
                 "RUNNING",
-
                 System.getProperty("java.version"),
-
                 Instant.now().toString()
         );
     }

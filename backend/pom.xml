@@ -17,7 +17,7 @@
 
     <groupId>com.orbitlab</groupId>
     <artifactId>backend</artifactId>
-    <version>0.6.0</version>
+    <version>1.0.0</version>
 
     <name>ORBIT-Lab Backend</name>
 

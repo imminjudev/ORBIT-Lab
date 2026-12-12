@@ -1,0 +1,132 @@
+{
+  "project": "ORBIT-Lab",
+  "version": "1.0.0",
+  "step": 81,
+  "schemaVersion": "1.0.0",
+  "startedAtUtc": "2026-12-12T09:38:25.460668+00:00",
+  "completedAtUtc": "2026-12-12T09:38:30.029185+00:00",
+  "buildValidation": {
+    "project": "ORBIT-Lab",
+    "version": "1.0.0",
+    "startedAtUtc": "2026-12-12T09:34:32.230979+00:00",
+    "completedAtUtc": "2026-12-12T09:35:03.601310+00:00",
+    "sourceSnapshot": {
+      "files": 446,
+      "sha256": "249ED48FD0290C09AD7FFEF874693A5D71C40DFBA7E5CD79F83872F7F766DE39"
+    },
+    "schemaFiles": [
+      "backend/src/main/resources/db/schema/V001__initial_schema.sql"
+    ],
+    "cppTests": {
+      "total": 26,
+      "passed": 26,
+      "failed": 0
+    },
+    "backendTests": {
+      "tests": 120,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "executables": {
+      "engine/build/Release/astronomy_report_engine.exe": "702B3790B57BF91A039FC8A0D1AD075A217BAD6654CD48FE070521F036DDD0A1",
+      "engine/build/Release/trajectory_engine.exe": "1F89A7B54BBD686DBF3D3634BFD06D19E3EB843703CA828D2020CDC427170AFD",
+      "engine/build/large-scale/Release/large_scale_engine.exe": "6D85A6277D52703D5DB1311A39099335487D62DFBECCC8E8346C55CCD9049B7F",
+      "engine/build/large-scale/Release/accuracy_engine.exe": "341E44FC8677A00F84778EDF9D9FCB922D38E9E24873EE4B306E6AAD64692377",
+      "engine/build/large-scale/Release/collision_benchmark_engine.exe": "D842F6DCE68E0F995651C9605AFFA6E63D6C3056FC6E2D8BEA6531C3674B7C0E",
+      "engine/build/large-scale/Release/parallel_collision_engine.exe": "B0A0F66BB2ABABF1E79ED9EB165BC34ED08ECC26BC9399FE4E2311346F6AEFF2",
+      "engine/build/large-scale/Release/astronomy_benchmark_engine.exe": "08F5C60AD5E1FD8B20F99343612DAC92E2F399E39BAD7EBCBAEE94D107376B78"
+    },
+    "passed": true
+  },
+  "runtime": {
+    "health": "UP",
+    "backendVersion": "1.0.0",
+    "javaVersion": "21.0.9",
+    "databaseApiChecks": 6,
+    "frontendHttpChecks": 12
+  },
+  "researchReportCount": 10,
+  "researchReportHashes": {
+    "70": "07020CBD7555F641543AA6C7125651280001E584EBC8C5C01EAB606622D1E758",
+    "71": "D21961233340D84E73F6E783B45DB5749746787A4A1C96E7222CD2D7EAEAB0F7",
+    "71b": "45B229ED00D7712BE98B9DFA3F8A048E92B4F314EA9E9B84D0155ABF36E32758",
+    "72": "08AA77BA3FF52291C9006F1A3C12633E95BE1D9924496A89C0AC4C085C8E785D",
+    "73": "89310ACC670B46F232D87B81F16C81DB72B492BF5F8356FE2C2F31A7D6665281",
+    "74": "D757C60D9FE08C8D10AC5EE917B9204BD6EFFCB9AD480AAAE3087B43F861EFE7",
+    "75": "8940A0166B9B7622DB7D1E800AF365AE19F7F54E15BAFA3DA48BCC0CBCA84564",
+    "76": "0CA364B63EACAC7C17364D0882554E6AF95EE6896B6C4B3285F4F8810BBD3901",
+    "77": "36E6BA43E1967625B1669AE333900C88E9046BE51E2B82A2D195F9B6896435BC",
+    "78": "DB1833BBE7757891151CB2F383DE3A9F58F4BF8E0732FCDF2CAE587214721EE9"
+  },
+  "visualization": {
+    "objects": 32652,
+    "frames": 1441,
+    "verifiedFrameIndices": [
+      0,
+      720,
+      1440
+    ],
+    "fileHashes": {
+      "data/processed/visualization/step74/positions.bin": "CD3AED1B213213C9B4B9E0EBF021300A31813FBB514128805E3983BE633156AA",
+      "data/processed/visualization/step74/catalog.json": "51F135C173779D480BC8E47B1F1107D683CB5FAB24B49384DA37536FAA2177F0",
+      "data/processed/visualization/step75/pairs.bin": "2ABCB4B23CD6747DBA7E839E6ED7432566C05A8D9F3D705D6F99C4A185FF52A4",
+      "data/processed/visualization/step75/index.bin": "2A747CDA87084E665242B312C76ACFBAB38F47A4EEA2A871D32544DFD97E9C4A",
+      "data/processed/visualization/step75/timeline.json": "FCB1E08318422FE24F6C9AB60FF44410FC7ABEB109E347E55B2938486A2B1719"
+    },
+    "passed": true
+  },
+  "analysisIntegration": {
+    "project": "ORBIT-Lab",
+    "test": "System Integration Validation",
+    "startedAtUtc": "2026-12-12T09:38:27.9928730Z",
+    "completedAtUtc": "2026-12-12T09:38:29.6310557Z",
+    "referenceJobId": "a7d0f040-25f4-413c-8da0-49d8875709ea",
+    "jobId": "dc67a7dd-694a-46cf-8357-762e8a93ecd7",
+    "resultId": 253,
+    "schemaVersion": "1.0.0",
+    "status": "PASSED",
+    "backendVersion": "1.0.0",
+    "waitingTimeMs": 861.157,
+    "executionTimeMs": 96.316,
+    "totalProcessingTimeMs": 957.4730000000001,
+    "engineExecutionTimeMs": 0.3895,
+    "baselineInterferencePercentage": 71.25,
+    "recommendedInterferencePercentage": 0,
+    "geometricReductionPercentage": 100,
+    "objectiveImprovementPercentage": 77.11171799,
+    "recommendedDelaySeconds": 15,
+    "evaluatedCandidates": 9,
+    "eligibleCandidates": 9,
+    "solutionFound": true,
+    "elapsedSeconds": 1.635,
+    "passed": 15,
+    "failed": 0,
+    "error": null
+  },
+  "schemaFiles": [
+    "backend/src/main/resources/db/schema/V001__initial_schema.sql"
+  ],
+  "manualBrowserValidation": {
+    "userConfirmed": true,
+    "checks": [
+      "Navigation and system information",
+      "Satellite and orbital element management",
+      "Target and observation station management",
+      "Single satellite trajectory visualization",
+      "Large-scale visualization and playback",
+      "Object type and proximity distance filters",
+      "Proximity lines, density and heatmap",
+      "Astronomy analysis submission",
+      "Analysis job and result pages",
+      "Rendering benchmark page controls",
+      "Research dashboard charts and filters",
+      "README and Mermaid documentation"
+    ],
+    "automatedBrowserTesting": false
+  },
+  "historicalBenchmarksRerun": false,
+  "freshDatabaseInstallationValidated": false,
+  "productionDeploymentValidated": false,
+  "passed": true
+}
